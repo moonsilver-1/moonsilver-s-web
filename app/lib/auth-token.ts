@@ -7,10 +7,9 @@ const SESSION_LIFETIME_SECONDS = 7 * 24 * 60 * 60;
 
 export const AUTH_COOKIE_NAME = "moon_auth_session";
 
-function getSecret() {
-  const secret = process.env.AUTH_SESSION_SECRET || process.env.CONTENT_SECRET;
-  if (!secret) throw new Error("AUTH_SESSION_SECRET is not set");
-  return secret;
+function sessionSecret() {
+  const { AUTH_SESSION_SECRET, CONTENT_SECRET } = process.env;
+  return AUTH_SESSION_SECRET && AUTH_SESSION_SECRET !== CONTENT_SECRET ? AUTH_SESSION_SECRET : undefined;
 }
 
 function toBase64Url(value: string | Buffer) {
@@ -22,23 +21,27 @@ function fromBase64Url(value: string) {
 }
 
 export function signAuthSession(user: StoredUser): string {
+  const secret = sessionSecret();
+  if (!secret) throw new Error("Account session signing is not configured");
   const payload = JSON.stringify({
     ...toAuthUser(user),
     exp: Math.floor(Date.now() / 1000) + SESSION_LIFETIME_SECONDS,
   });
 
   const payloadB64 = toBase64Url(payload);
-  const signature = createHmac(ALGORITHM, getSecret()).update(payloadB64).digest();
+  const signature = createHmac(ALGORITHM, secret).update(payloadB64).digest();
   return `${payloadB64}.${toBase64Url(signature)}`;
 }
 
 export function verifyAuthSession(token: string): AuthUser | null {
+  const secret = sessionSecret();
+  if (!secret) return null;
   const dotIndex = token.indexOf(".");
   if (dotIndex === -1) return null;
 
   const payloadB64 = token.slice(0, dotIndex);
   const sigB64 = token.slice(dotIndex + 1);
-  const expected = createHmac(ALGORITHM, getSecret()).update(payloadB64).digest();
+  const expected = createHmac(ALGORITHM, secret).update(payloadB64).digest();
   const provided = fromBase64Url(sigB64);
 
   if (expected.length !== provided.length) return null;
