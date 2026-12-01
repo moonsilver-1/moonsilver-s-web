@@ -57,7 +57,7 @@ async function encryptAll() {
     process.exit(1);
   }
 
-  const contentDir = path.join(process.cwd(), "content");
+  const contentDir = path.join(process.cwd(), "content", "blog");
   let count = 0;
   for await (const filePath of walk(contentDir)) {
     const ext = path.extname(filePath).toLowerCase();
@@ -80,7 +80,7 @@ async function decryptAll() {
     process.exit(1);
   }
 
-  const contentDir = path.join(process.cwd(), "content");
+  const contentDir = path.join(process.cwd(), "content", "blog");
   let count = 0;
   for await (const filePath of walk(contentDir)) {
     if (!filePath.endsWith(".enc")) continue;

@@ -163,8 +163,10 @@ a{color:inherit;text-decoration:none}button,summary{cursor:pointer}button:disabl
 ::selection{background:#c77d533f}
 .masthead,.colophon{width:min(88%,1430px);margin:auto;display:flex;align-items:center;gap:clamp(16px,2.4vw,40px)}
 .masthead{min-height:var(--mast-height);border-bottom:1px solid var(--ink)}
-.signature{display:inline-flex;align-items:center;gap:12px;margin-right:auto;font:italic 32px/.95 var(--roman);letter-spacing:-.045em}
-.signature i{display:grid;place-items:center;width:30px;height:34px;background:#993d28;color:#fff1d7;transform:rotate(-5deg);font:640 23px/1 var(--song);border-radius:4px 2px 3px;outline:1px solid #fff1d7;outline-offset:-3px}
+.signature{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-right:auto;color:inherit}
+.signature-lamb{display:block;flex:none;width:48px;height:48px;color:#647576}
+html[data-theme=dark] .signature-lamb,.publication:has(.river-walk) .signature-lamb{color:#e5ce9f}
+.signature-name{font-size:40px;font-weight:400;line-height:1;letter-spacing:normal;font-synthesis:none;white-space:nowrap}
 .masthead nav,.mast-actions{display:flex;align-items:center;gap:clamp(15px,2.2vw,38px)}
 .masthead nav{font-weight:540}.masthead a[aria-current],.masthead a:hover,.colophon a:hover{color:var(--rust)}
 .masthead a[aria-current]{text-decoration:underline;text-underline-offset:6px}
@@ -207,8 +209,6 @@ a{color:inherit;text-decoration:none}button,summary{cursor:pointer}button:disabl
 .reading-room .text-white,.reading-room [class*="text-white/"]{color:var(--ink)}
 .reading-room input::placeholder{color:var(--app-muted)}
 .reading-room form button{background:var(--ink);color:var(--paper)}
-.publication .oracle-start{background:var(--ink);color:var(--paper);box-shadow:none}
-.publication .oracle-panel,.publication .oracle-card{background:var(--app-surface);box-shadow:none}
 .publication .weiqi-game,.publication .mahjong-game,.publication .wolf-chicken-game{font-family:var(--book-type)}
 .publication .weiqi-game{--weiqi-panel:var(--app-surface);--weiqi-panel-border:var(--app-border);--weiqi-fg:var(--ink);--weiqi-accent:var(--rust);--weiqi-muted:var(--app-muted)}
 .publication .mahjong-game::before{background:var(--paper) url("/folio/paper.png")}
@@ -217,7 +217,7 @@ a{color:inherit;text-decoration:none}button,summary{cursor:pointer}button:disabl
 .publication .wc-btn,.publication .mahjong-ab{box-shadow:none;border-width:1px;border-radius:3px}
 @media(max-width:760px){
   :root{--mast-height:93px}.masthead,.colophon,.leaf-page{width:calc(100% - 42px)}
-  .masthead{flex-wrap:wrap;gap:8px;padding:11px 0 8px}.signature{font-size:27px}.signature i{width:24px;height:28px;font-size:18px}
+  .masthead{flex-wrap:wrap;gap:8px;padding:11px 0 8px}.signature{gap:7px;min-height:38px}.signature-name{font-size:31px}.signature-lamb{width:37px;height:37px}
   .masthead nav{width:100%;order:3;justify-content:space-between;font-size:14px;gap:4px}.mast-actions{gap:12px}
   .section-opening{grid-template-columns:1.3fr .7fr;gap:12px;padding:30px 0 25px}
   .section-opening img{height:125px;border-width:4px}.section-opening h1{font-size:37px}
@@ -226,7 +226,6 @@ a{color:inherit;text-decoration:none}button,summary{cursor:pointer}button:disabl
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.page-enter{animation:none}}
 .publication .weiqi-game{background:var(--paper) url("/folio/paper.png")}
-#work>.oracle-shell,#work>.xigai-shell{padding-top:2rem}
 .reading-room [class*="drop-shadow"]{filter:none}
 .study-prose{overflow-wrap:break-word}.study-prose .math{max-width:100%}
 .note-body p+p{margin-top:1.2em}

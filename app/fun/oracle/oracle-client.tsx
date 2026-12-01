@@ -1,463 +1,220 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSiteLanguage } from "@/app/components/language-provider";
-import { useThemeMode } from "@/app/lib/use-theme-mode";
-import {
-  type Answer,
-  type GameState,
-  handleGuessCorrect,
-  handleGuessWrong,
-  initGame,
-  processAnswer,
-  startGame,
-} from "./oracle-engine";
-import { findUniversityById, filterCompatibleUniversities, questions, universities } from "./oracle-data";
+import { schools, searchDirectory, source } from "./oracle-data";
+import { nextQuestion, regions, remaining, type Clue, type Question, type School, type Step } from "./oracle-engine";
+import s from "./oracle.module.css";
 
-type Copy = {
-  title: string;
-  subtitle: string;
-  intro: string;
-  start: string;
-  backToFun: string;
-  howToPlay: string;
-  howToPlayText: string;
-  yes: string;
-  no: string;
-  unsure: string;
-  thinking: string;
-  myGuess: string;
-  isCorrect: string;
-  correct: string;
-  defeated: string;
-  defeatedDesc: string;
-  playAgain: string;
-  guessAttempt: (count: number) => string;
-  stageLabel: (stage: string) => string;
+const english: Record<string, string> = {
+  华北: "North China", 东北: "Northeast", 华东: "East China", 华中: "Central China",
+  华南: "South China", 西南: "Southwest", 西北: "Northwest",
+  北京: "Beijing", 天津: "Tianjin", 河北: "Hebei", 山西: "Shanxi", 内蒙古: "Inner Mongolia",
+  辽宁: "Liaoning", 吉林: "Jilin", 黑龙江: "Heilongjiang", 上海: "Shanghai", 江苏: "Jiangsu",
+  浙江: "Zhejiang", 安徽: "Anhui", 福建: "Fujian", 江西: "Jiangxi", 山东: "Shandong", 河南: "Henan",
+  湖北: "Hubei", 湖南: "Hunan", 广东: "Guangdong", 广西: "Guangxi", 海南: "Hainan", 重庆: "Chongqing",
+  四川: "Sichuan", 贵州: "Guizhou", 云南: "Yunnan", 西藏: "Tibet", 陕西: "Shaanxi", 甘肃: "Gansu",
+  青海: "Qinghai", 宁夏: "Ningxia", 新疆: "Xinjiang", 本科: "Undergraduate", 专科: "Junior college",
+  公办: "Public", 民办: "Private", 合作办学: "Jointly run", 境外高校在琼办学: "Overseas institution in Hainan",
+  其他结尾: "A different ending", "∅": "The name has already ended",
 };
 
-function getCopy(language: "zh" | "en"): Copy {
-  if (language === "en") {
-    return {
-      title: "The All-Knowing One",
-      subtitle: "Think of a university and the goat will guess it.",
-      intro: "",
-      start: "Ask the oracle",
-      backToFun: "Back to Fun",
-      howToPlay: "How it works",
-      howToPlayText: "Answer yes, no, or unsure. The oracle keeps asking until it can make a confident guess.",
-      yes: "Yes",
-      no: "No",
-      unsure: "Not sure",
-      thinking: "The goat is thinking...",
-      myGuess: "I think your university is",
-      isCorrect: "Am I close?",
-      correct: "I knew it.",
-      defeated: "You outsmarted the oracle.",
-      defeatedDesc: "I ran out of guesses. Try again and I will listen for different clues.",
-      playAgain: "Try again",
-      guessAttempt: (count) => `Guess ${count} of 3`,
-      stageLabel: (stage) => {
-        if (stage === "early") return "Opening";
-        if (stage === "mid") return "Mid game";
-        if (stage === "late") return "Fine tuning";
-        return "Clue";
-      },
-    };
-  }
-
-  return {
-    title: "\u77e5\u6653\u4e00\u5207\u4e4b\u4eba",
-    subtitle: "\u60f3\u4e00\u6240\u5927\u5b66\uff0cgoat\u4f1a\u628a\u5b83\u731c\u51fa\u6765\u3002",
-    intro: "",
-    start: "\u5f00\u59cb\u63d0\u95ee",
-    backToFun: "\u8fd4\u56de Fun",
-    howToPlay: "\u600e\u4e48\u73a9",
-    howToPlayText:
-      "\u56de\u7b54\u662f\u3001\u4e0d\u662f\u6216\u8005\u4e0d\u786e\u5b9a\u3002\u795e\u8c0d\u4f1a\u4e00\u76f4\u8ffd\u95ee\uff0c\u76f4\u5230\u5b83\u6562\u4e0b\u5224\u65ad\u3002",
-    yes: "\u662f",
-    no: "\u4e0d\u662f",
-    unsure: "\u4e0d\u786e\u5b9a",
-    thinking: "\u5c71\u7f8a\u6b63\u5728\u601d\u8003...",
-    myGuess: "\u6211\u89c9\u5f97\u4f60\u7684\u5927\u5b66\u662f",
-    isCorrect: "\u6211\u731c\u5f97\u5bf9\u5417\uff1f",
-    correct: "\u6211\u5c31\u77e5\u9053\u3002",
-    defeated: "\u4f60\u628a\u795e\u8c0d\u96be\u4f4f\u4e86\u3002",
-    defeatedDesc:
-      "\u6211\u5df2\u7ecf\u7528\u5b8c\u4e86\u731c\u6d4b\u6b21\u6570\u3002\u4f60\u53ef\u4ee5\u518d\u6765\u4e00\u5c40\uff0c\u8ba9\u6211\u91cd\u65b0\u542c\u7ebf\u7d22\u3002",
-    playAgain: "\u518d\u6765\u4e00\u5c40",
-    guessAttempt: (count) => `\u7b2c ${count} \u6b21\u731c\u6d4b`,
-    stageLabel: (stage) => {
-      if (stage === "early") return "\u5f00\u5c40";
-      if (stage === "mid") return "\u4e2d\u6bb5";
-      if (stage === "late") return "\u6536\u675f";
-      return "\u7ebf\u7d22";
-    },
-  };
+function label(value: string, en: boolean): string {
+  if (value === "yes") return en ? "Yes" : "有";
+  if (value === "no") return en ? "No" : "没有";
+  if (value === "∅") return en ? english[value] : "校名已经结束";
+  return en ? english[value] ?? value : value;
 }
 
-function OracleStyles({ isLight }: { isLight: boolean }) {
-  const focusGlow = isLight ? "rgba(100,116,255,0.08)" : "rgba(124,140,255,0.10)";
+function clueTitle(clue: Clue, en: boolean) {
+  switch (clue.kind) {
+    case "region": return en ? "Which part of mainland China is it in?" : "这所学校在中国大陆的哪个地区？";
+    case "province": return en ? "Which province or municipality is it in?" : "它登记在哪个省、自治区或直辖市？";
+    case "city": return en ? "Which locality is the school registered in?" : "它在名录里的所在地是哪里？";
+    case "level": return en ? "What is the school’s listed level?" : "这所学校的办学层次是什么？";
+    case "ownership": return en ? "How is this school run?" : "这所学校属于哪种办学性质？";
+    case "suffix": return en ? "How does its full Chinese name end?" : "它的中文全称以什么结尾？";
+    case "length": return en ? "How many Chinese characters are in its full name?" : "正式校名一共有几个汉字？";
+    case "word": return en ? "Does its Chinese name contain “" + clue.token + "”?" : "正式校名里有“" + clue.token + "”吗？";
+    case "letter": {
+      if (clue.index===0) return en ? "What is the first Chinese character in its name?" : "正式校名开头的第一个字是什么？";
+      if (clue.prefix) return en ? "Which character follows “" + clue.prefix + "”?" : "校名开头的“" + clue.prefix + "”后面接哪个字？";
+      return en ? "What is Chinese character " + (clue.index + 1) + " in its full name?" : "正式校名从左往右，第 " + (clue.index + 1) + " 个汉字是什么？";
+    }
+  }
+}
 
-  return (
-    <style>{`
-      @keyframes oracle-float {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-7px); }
-      }
-      @keyframes oracle-card-in {
-        from { opacity: 0; transform: translateY(18px) scale(0.98); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-      }
-      @keyframes oracle-guess-pop {
-        from { opacity: 0; transform: scale(0.86) rotateX(12deg); }
-        to { opacity: 1; transform: scale(1) rotateX(0); }
-      }
-      .oracle-shell {
-        background: var(--app-bg);
-      }
-      .oracle-panel {
-        background: color-mix(in srgb, var(--app-surface) 84%, transparent);
-        backdrop-filter: blur(14px);
-      }
-      .oracle-card {
-        border: 1px solid var(--app-border);
-        box-shadow: 0 16px 50px rgba(0, 0, 0, 0.08);
-      }
-      .oracle-start {
-        background: linear-gradient(135deg, var(--app-fg), color-mix(in srgb, var(--app-fg) 76%, #6f7cff));
-        color: var(--app-bg);
-        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
-      }
-      .oracle-start:hover {
-        box-shadow: 0 16px 42px rgba(0, 0, 0, 0.16);
-      }
-      .oracle-answer-yes {
-        background: color-mix(in srgb, #16a34a 84%, var(--app-bg));
-        color: white;
-      }
-      .oracle-answer-no {
-        background: color-mix(in srgb, #ef4444 84%, var(--app-bg));
-        color: white;
-      }
-      .oracle-answer-unsure {
-        background: color-mix(in srgb, var(--app-muted) 74%, var(--app-bg));
-        color: white;
-      }
-      .oracle-progress {
-        background: linear-gradient(90deg, var(--app-fg), var(--app-muted));
-      }
-      .oracle-focus {
-        background: radial-gradient(circle at top, ${focusGlow}, transparent 58%);
-      }
-      .oracle-float {
-        animation: oracle-float 4.2s ease-in-out infinite;
-      }
-      .oracle-card-in {
-        animation: oracle-card-in 0.45s ease-out both;
-      }
-      .oracle-guess-pop {
-        animation: oracle-guess-pop 0.55s ease-out both;
-      }
-    `}</style>
-  );
+function clueHint(clue: Clue, en: boolean) {
+  if (clue.kind === "region" || clue.kind === "province" || clue.kind === "city")
+    return en ? "Use the location in the Ministry of Education register. For a branch campus, use the registered school." : "以教育部名录中的学校所在地为准。异地校区按学校登记地作答。";
+  if (clue.kind === "level") return en ? "Use the institution’s level, even if your own programme was at another level." : "按学校整体的办学层次回答。一所本科学校也可能招收专科生。";
+  if (clue.kind === "suffix") return en ? "Select the longest matching ending in the official Chinese name." : "选与全称匹配的最长一项。例如“某某职业技术学院”选“职业技术学院”。";
+  if (clue.kind === "length" || clue.kind === "letter") return en ? "Count Chinese characters only. Include words inside parentheses and ignore punctuation." : "只数汉字，括号里的汉字也算，标点不算。";
+  if (clue.kind === "word") return en ? "Use the full Chinese name on the register." : "按名录上的中文全称回答。";
+  return en ? "If you are unsure, skip this clue." : "拿不准就跳过，当前学校都会保留。";
+}
+
+function schoolDetail(school: School, en: boolean) {
+  return [...new Set([label(school.province, en), label(school.city, en), label(school.level, en),
+    school.ownership && label(school.ownership, en)].filter(Boolean))].join(" · ");
+}
+
+function Directory({ pool, en, onPick }: { pool: readonly School[]; en: boolean; onPick?: (school: School) => void }) {
+  const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(12);
+  const results = useMemo(() => searchDirectory(pool, query), [pool, query]);
+  return <div className={s.directory}>
+    <label className={s.searchLabel}>{en ? "Search by school name, alias or school code" : "按校名、简称或学校标识码搜索"}
+      <input type="search" value={query} onChange={e => { setQuery(e.target.value); setLimit(12); }}
+        placeholder={en ? "e.g. 北大 or PKU" : "例如 北京大学、北大"} />
+    </label>
+    <p className={s.resultCount} aria-live="polite">{en ? results.length + " matches" : "找到 " + results.length + " 所"}</p>
+    {results.length === 0
+      ? <p>{en ? "Try part of the official Chinese name. Only registered mainland institutions in this edition appear here." : "可以试试正式中文校名中的几个字。本名录收录中国大陆普通高校。"}</p>
+      : <ul className={s.schools}>{results.slice(0, limit).map(school => <li key={school.id}>
+        {onPick ? <button type="button" onClick={() => onPick(school)}><strong>{school.name}</strong><small>{schoolDetail(school, en)}</small></button>
+          : <div><strong>{school.name}</strong><small>{schoolDetail(school, en)}</small></div>}
+      </li>)}</ul>}
+    {results.length > limit && <button className={s.textButton} type="button" onClick={() => setLimit(n => n + 24)}>{en ? "Show more schools" : "显示更多学校"}</button>}
+  </div>;
+}
+
+function Answers({ question, en, onAnswer }: { question: Question; en: boolean; onAnswer: (choice: string | null) => void }) {
+  const [selected, setSelected] = useState("");
+  if (question.choices.length > 10) return <form className={s.chooseForm} onSubmit={event => { event.preventDefault(); if (selected) onAnswer(selected); }}>
+    <label>{en ? "Choose your answer" : "选择答案"}<select value={selected} onChange={e => setSelected(e.target.value)}>
+      <option value="">{en ? "Select an option…" : "请选择…"}</option>
+      {question.choices.map(value => <option key={value} value={value}>{label(value, en)}</option>)}
+    </select></label>
+    <button className={s.primary} disabled={!selected}>{en ? "Use this clue" : "确认这条线索"}</button>
+  </form>;
+
+  return <div className={s.answers}>{question.choices.map(value =>
+    <button type="button" className={s.option} key={value} onClick={() => onAnswer(value)}>
+      <span>{label(value, en)}</span>
+      {question.clue.kind === "region" && <small>{regions[value].map(p => label(p, en)).join(en ? ", " : "、")}</small>}
+    </button>)}</div>;
 }
 
 export function OracleClient() {
-  const { language } = useSiteLanguage();
-  const theme = useThemeMode();
-  const isLight = theme === "light";
-  const copy = useMemo(() => getCopy(language), [language]);
-  const [state, setState] = useState<GameState>(() => initGame());
-  const [guessId, setGuessId] = useState<string | null>(null);
-  const [showHowToPlay, setShowHowToPlay] = useState(false);
-  const [showThinking, setShowThinking] = useState(false);
+  const { language } = useSiteLanguage(), en = language === "en";
+  const [started, setStarted] = useState(false);
+  const [steps, setSteps] = useState<Step[]>([]);
+  const [proposed, setProposed] = useState<School | null>(null);
+  const [winner, setWinner] = useState<{school: School; guessed: boolean} | null>(null);
+  const [introList, setIntroList] = useState(false);
+  const [showList, setShowList] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const pool = useMemo(() => remaining(schools, steps), [steps]);
+  const guess = proposed ?? (pool.length === 1 ? pool[0] : null);
+  const question = useMemo(() => started && !winner && !guess ? nextQuestion(pool, steps) : null, [started, winner, guess, pool, steps]);
+  const clueCount = steps.filter(step => step.kind === "answer").length;
+  const phase = !started ? "intro" : winner ? "won" : guess ? "guess" : !pool.length ? "empty" : question ? "clue" : "search";
 
-  const currentQuestion = useMemo(() => {
-    if (!state.currentQuestionId) return null;
-    return questions.find((question) => question.id === state.currentQuestionId) ?? null;
-  }, [state.currentQuestionId]);
+  useEffect(() => { if (started) heading.current?.focus({preventScroll:true}); }, [phase, steps.length, started]);
 
-  const ranking = useMemo(() => filterCompatibleUniversities(state.answers), [state.answers]);
-  const guessedUniversity = useMemo(() => (guessId ? findUniversityById(guessId) : null), [guessId]);
-  const topUniversity = ranking[0] ?? guessedUniversity;
-  const questionStage = currentQuestion?.stage ?? "unknown";
+  function reset() {
+    setSteps([]); setWinner(null); setProposed(null); setIntroList(false); setShowList(false); setStarted(true);
+  }
+  function changeLog(next: Step[]) {
+    setSteps(next); setProposed(null); setWinner(null); setShowList(false);
+  }
 
-  useEffect(() => {
-    if (!showThinking) return;
-    const timer = window.setTimeout(() => setShowThinking(false), 1300);
-    return () => window.clearTimeout(timer);
-  }, [showThinking]);
+  const chooseSchool = (school: School) => { setWinner({school, guessed:false}); setShowList(false); };
+  const number = (n: number) => n.toLocaleString(en ? "en-US" : "zh-CN");
+  const lastRelease = steps.map(step => step.kind).lastIndexOf("release");
 
-  const universeResources = useMemo(
-    () => ({
-      universities: universities.map((university) => ({ id: university.id, props: university.props })),
-      questions: questions.map((question) => ({
-        id: question.id,
-        priority: question.priority,
-        dimension: question.dimension,
-        tags: question.tags,
-        sourceId: question.sourceId,
-        textZh: question.text.zh,
-        textEn: question.text.en,
-        exclusiveGroup: question.exclusiveGroup,
-        exclusiveValue: question.exclusiveValue,
-        mutexAfterPositiveAnswer: question.mutexAfterPositiveAnswer,
-      })),
-    }),
-    [],
-  );
+  return <div className={s.page} lang={en ? "en" : "zh-CN"}>
+    <header className={s.header}>
+      <Link href="/fun" className={s.back}>← {en ? "Fun" : "趣味"}</Link>
+      <h1>{en ? "University Guesser" : "猜大学"}</h1>
+      <p>{en ? "Think of a mainland Chinese college or university. Let me find it from the clues you know." : "心里想好一所中国大陆普通高校，让我根据你知道的线索猜出它。"}</p>
+    </header>
 
-  const handleStart = useCallback(() => {
-    const started = startGame(universeResources.universities, universeResources.questions);
-    setState(started);
-    setGuessId(null);
-    setShowHowToPlay(false);
-  }, [universeResources.questions, universeResources.universities]);
+    <div className={s.layout}>
+      <section className={s.stage} aria-label={en ? "University guessing game" : "猜校问答"}>
+        {phase === "intro" && <>
+          <h2>{en ? "Have a school in mind?" : "想好是哪所学校了吗？"}</h2>
+          <p>{en ? "Both undergraduate institutions and junior colleges are included. Skip any clue or go back to change an answer." : "本科和专科都可以。不确定的题可以跳过，答过的线索也能改。"}</p>
+          <button className={s.primary} type="button" onClick={reset}>{en ? "Start guessing" : "开始猜校"} <span aria-hidden="true">→</span></button>
+          <button className={s.textButton} type="button" aria-expanded={introList} onClick={() => setIntroList(!introList)}>
+            {en ? "Check the school directory" : "查查我的学校是否收录"} {introList ? "−" : "+"}</button>
+          {introList && <Directory pool={schools} en={en}/>}
+        </>}
 
-  const handleAnswer = useCallback(
-    (answer: Answer) => {
-      if (!state.currentQuestionId) return;
-      const result = processAnswer(state, answer, universeResources.universities, universeResources.questions, state.excludedGuessIds);
-      setState(result.state);
-      setGuessId(result.guessId);
-      setShowThinking(result.state.phase === "guessing");
-    },
-    [state, universeResources.questions, universeResources.universities],
-  );
+        {phase === "clue" && question && <>
+          <p className={s.eyebrow}>{en ? "Clue " + (clueCount + 1) : "第 " + (clueCount + 1) + " 条线索"}</p>
+          <h2 ref={heading} tabIndex={-1}>{clueTitle(question.clue, en)}</h2>
+          <p>{clueHint(question.clue, en)}</p>
+          <Answers key={question.key} question={question} en={en} onAnswer={answer => changeLog([...steps, {kind:"answer", question, answer}])}/>
+          <div className={s.actions}>
+            <button className={s.quiet} onClick={() => changeLog([...steps, {kind:"answer", question, answer:null}])}>{en ? "I’m not sure · Skip" : "不确定，跳过"}</button>
+            {pool.length <= 8 && <button className={s.textButton} onClick={() => setProposed(pool[0])}>{en ? "Take a guess now" : "现在猜一所"} →</button>}
+          </div>
+        </>}
 
-  const handleGuessResponse = useCallback(
-    (correct: boolean) => {
-      if (correct) {
-        setState(handleGuessCorrect(state));
-        return;
-      }
+        {phase === "guess" && guess && <>
+          <p className={s.eyebrow}>{en ? "My guess" : "我猜是"}</p>
+          <h2 ref={heading} tabIndex={-1} className={s.schoolName}>{guess.name}</h2>
+          <p>{schoolDetail(guess,en)}</p>
+          <div className={s.actions}>
+            <button className={s.primary} onClick={() => setWinner({school:guess,guessed:true})}>{en ? "That’s it" : "猜中了"}</button>
+            <button className={s.quiet} onClick={() => changeLog([...steps, {kind:"reject", school:guess}])}>{en ? "Different school" : "不是这所"}</button>
+          </div>
+        </>}
 
-      const result = handleGuessWrong(state, guessId, universeResources.universities, universeResources.questions);
-      setState(result.state);
-      setGuessId(result.guessId);
-      setShowThinking(result.state.phase === "guessing");
-    },
-    [guessId, state, universeResources.questions, universeResources.universities],
-  );
+        {phase === "won" && winner && <>
+          <p className={s.eyebrow}>{winner.guessed ? (en ? "Correct guess" : "猜中了") : (en ? "Found in the directory" : "已从候选中找到")}</p>
+          <h2 ref={heading} tabIndex={-1} className={s.schoolName}>{winner.school.name}</h2>
+          <p>{schoolDetail(winner.school,en)}</p>
+          <button className={s.primary} onClick={reset}>{en ? "Play again" : "再想一所"} <span aria-hidden="true">→</span></button>
+        </>}
 
-  const handleRestart = useCallback(() => {
-    setState(initGame());
-    setGuessId(null);
-    setShowThinking(false);
-    setShowHowToPlay(false);
-  }, []);
+        {phase === "empty" && <>
+          <h2 ref={heading} tabIndex={-1}>{en ? "Let’s revisit a clue" : "换一条线索，再找找"}</h2>
+          <p>{en ? "Every school matching these clues has been ruled out. Edit a clue in the notebook, or set the clues aside and keep the rejected schools excluded." : "符合当前线索的学校都被排除了。可以在记录里修改答案，也可以放下这组线索，继续查找其余学校。"}</p>
+          <button className={s.primary} onClick={() => changeLog([...steps,{kind:"release"}])}>{en ? "Continue with the remaining schools" : "在其余学校中继续"}</button>
+        </>}
 
-  const activeTop = topUniversity ?? null;
+        {phase === "search" && <>
+          <h2 ref={heading} tabIndex={-1}>{en ? "Which name looks familiar?" : "看看哪个校名熟悉"}</h2>
+          <p>{en ? "These schools still fit your answers. Select yours, or change a clue in the notebook." : "这些学校都符合已知线索。选出你想到的那所，或者回到线索记录修改答案。"}</p>
+          <Directory pool={pool} en={en} onPick={chooseSchool}/>
+        </>}
 
-  return (
-    <div className="oracle-shell min-h-screen bg-[var(--app-bg)] pt-20 text-[var(--app-fg)] transition-colors duration-300 page-enter">
-      <OracleStyles isLight={isLight} />
+        {phase === "clue" && pool.length > 1 && <div className={s.shortlist}>
+          <button type="button" className={s.textButton} aria-expanded={showList} onClick={()=>setShowList(!showList)}>
+            {en ? "Browse the " + number(pool.length) + " remaining schools" : "查看剩余 " + number(pool.length) + " 所候选"} {showList ? "−" : "+"}
+          </button>
+          {showList && <Directory key={steps.length} pool={pool} en={en} onPick={chooseSchool}/>}
+        </div>}
+      </section>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-6 pb-20">
-        <div className="mb-8">
-          <Link
-            href="/fun"
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--app-border)] bg-[var(--app-surface)]/70 px-4 py-2 text-sm text-[var(--app-muted)] backdrop-blur-sm transition-colors hover:text-[var(--app-fg)]"
-          >
-            <span className="text-base">←</span>
-            {copy.backToFun}
-          </Link>
-        </div>
-
-        <div className="grid gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-start">
-          <section className="oracle-card oracle-panel relative overflow-hidden rounded-sm p-6 sm:p-8">
-
-            <div className="relative">
-              <p className="text-xs font-medium uppercase tracking-[0.26em] text-[var(--app-muted)]">
-                Oracle
-              </p>
-              <h1 className="mt-4 max-w-2xl text-5xl font-bold tracking-tight md:text-7xl">
-                {copy.title}
-              </h1>
-              <p className="mt-6 max-w-xl text-sm leading-7 text-[var(--app-muted)] md:text-base">
-                {copy.subtitle}
-              </p>
-              {copy.intro ? (
-                <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--app-muted)] sm:text-base">
-                  {copy.intro}
-                </p>
-              ) : null}
-            </div>
-          </section>
-
-          <section className="oracle-card oracle-panel relative overflow-hidden rounded-sm p-5 sm:p-8">
-            <div className="relative">
-              {state.phase === "intro" ? (
-                <div className="oracle-card-in">
-                  <div className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-5">
-                    <h2 className="mt-5 text-2xl font-semibold tracking-tight">{copy.title}</h2>
-                    <p className="mt-2 text-sm leading-7 text-[var(--app-muted)]">{copy.subtitle}</p>
-                    <button
-                      type="button"
-                      onClick={handleStart}
-                      className="oracle-start mt-6 inline-flex w-full items-center justify-center rounded-2xl px-5 py-3 text-base font-semibold transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98]"
-                    >
-                      {copy.start}
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowHowToPlay((value) => !value)}
-                    className="mx-auto mt-4 block text-sm text-[var(--app-muted)] underline decoration-dotted underline-offset-4 transition-colors hover:text-[var(--app-fg)]"
-                  >
-                    {copy.howToPlay}
-                  </button>
-
-                  {showHowToPlay ? (
-                    <div className="oracle-card-in mt-4 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/55 p-5 text-sm leading-7 text-[var(--app-muted)]">
-                      <p>{copy.howToPlayText}</p>
-                    </div>
-                  ) : null}
-                </div>
-              ) : state.phase === "playing" && currentQuestion ? (
-                <div className="oracle-card-in">
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="text-xs uppercase tracking-[0.28em] text-[var(--app-muted)]">
-                      {copy.stageLabel(questionStage)}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleRestart}
-                      className="rounded-full border border-[var(--app-border)] px-3 py-2 text-xs uppercase tracking-[0.22em] text-[var(--app-muted)] transition-colors hover:text-[var(--app-fg)]"
-                    >
-                      Reset
-                    </button>
-                  </div>
-
-                  <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--app-surface)]">
-                    <div
-                      className="oracle-progress h-full rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min((state.asked.length / 20) * 100, 100)}%` }}
-                    />
-                  </div>
-
-                  <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/65 p-6">
-                    <h2 className="mt-0 text-2xl font-semibold leading-snug sm:text-3xl">
-                      {language === "en" ? currentQuestion.text.en : currentQuestion.text.zh}
-                    </h2>
-                  </div>
-
-                  <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                    <button
-                      type="button"
-                      onClick={() => handleAnswer("yes")}
-                      className="oracle-answer-yes rounded-2xl px-4 py-3 text-base font-semibold transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                    >
-                      {copy.yes}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleAnswer("unsure")}
-                      className="oracle-answer-unsure rounded-2xl px-4 py-3 text-base font-semibold transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                    >
-                      {copy.unsure}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleAnswer("no")}
-                      className="oracle-answer-no rounded-2xl px-4 py-3 text-base font-semibold transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                    >
-                      {copy.no}
-                    </button>
-                  </div>
-                </div>
-              ) : state.phase === "guessing" ? (
-                <div className="oracle-card-in">
-                  {showThinking ? (
-                    <div className="flex min-h-[30rem] flex-col items-center justify-center gap-5 text-center">
-                      <p className="text-xl font-medium text-[var(--app-muted)]">{copy.thinking}</p>
-                    </div>
-                  ) : guessedUniversity ? (
-                    <div className="oracle-guess-pop flex min-h-[30rem] flex-col items-center justify-center text-center">
-                      <p className="text-xs uppercase tracking-[0.28em] text-[var(--app-muted)]">
-                        {copy.guessAttempt(state.guessCount + 1)}
-                      </p>
-                      <p className="mt-4 text-sm text-[var(--app-muted)]">{copy.myGuess}</p>
-
-                      <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/68 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.10)]">
-                        <p className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                          {language === "en" ? guessedUniversity.name.en : guessedUniversity.name.zh}
-                        </p>
-                      </div>
-
-                      <p className="mt-6 text-sm text-[var(--app-muted)]">{copy.isCorrect}</p>
-                      <div className="mt-6 flex gap-3">
-                        <button
-                          type="button"
-                          onClick={() => handleGuessResponse(true)}
-                          className="oracle-start rounded-2xl px-6 py-3 text-base font-semibold transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                        >
-                          {copy.yes}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleGuessResponse(false)}
-                          className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)]/55 px-6 py-3 text-base font-semibold text-[var(--app-muted)] transition-colors hover:text-[var(--app-fg)]"
-                        >
-                          {copy.no}
-                        </button>
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-              ) : state.phase === "result_correct" ? (
-                <div className="oracle-card-in flex min-h-[30rem] flex-col items-center justify-center text-center">
-                  <div className="text-6xl">🎉</div>
-                  <h2 className="mt-5 text-3xl font-semibold">{copy.correct}</h2>
-                  {guessedUniversity ? (
-                    <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-5">
-                      <p className="text-2xl font-semibold">
-                        {language === "en" ? guessedUniversity.name.en : guessedUniversity.name.zh}
-                      </p>
-                    </div>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={handleRestart}
-                    className="oracle-start mt-7 rounded-2xl px-6 py-3 text-base font-semibold transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    {copy.playAgain}
-                  </button>
-                </div>
-              ) : state.phase === "defeated" ? (
-                <div className="oracle-card-in flex min-h-[30rem] flex-col items-center justify-center text-center">
-                  <div className="text-6xl">😵</div>
-                  <h2 className="mt-5 text-3xl font-semibold">{copy.defeated}</h2>
-                  <p className="mt-4 max-w-md text-sm leading-7 text-[var(--app-muted)]">
-                    {copy.defeatedDesc}
-                  </p>
-                  {activeTop ? (
-                    <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-5">
-                      <p className="mt-3 text-2xl font-semibold">
-                        {language === "en" ? activeTop.name.en : activeTop.name.zh}
-                      </p>
-                    </div>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={handleRestart}
-                    className="oracle-start mt-7 rounded-2xl px-6 py-3 text-base font-semibold transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    {copy.playAgain}
-                  </button>
-                </div>
-              ) : (
-                <div className="oracle-card-in flex min-h-[30rem] items-center justify-center text-sm text-[var(--app-muted)]">
-                  {copy.start}
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
-      </div>
+      <aside className={s.notebook}>
+        <p className={s.eyebrow}>{started ? (en ? "Remaining schools" : "当前候选") : (en ? "Schools in the directory" : "收录学校")}</p>
+    <div className={s.count} aria-live="polite">{number(winner ? 1 : pool.length)} <small>{en ? (winner || pool.length===1 ? "school" : "schools") : "所"}</small></div>
+        {started && <div className={s.history}>
+          <h3>{en ? "Clue notebook" : "线索记录"}</h3>
+          {steps.length===0 ? <p>{en ? "Your answers will appear here." : "答过的题会记在这里。"}</p> :
+            <ol>{steps.map((step,i) => <li key={i} className={step.kind==="answer" && i<lastRelease ? s.inactive : undefined}>
+              <div>{step.kind==="answer" ? <>
+                <small>{clueTitle(step.question.clue,en)}</small>
+                <strong>{step.answer===null?(en?"Skipped":"已跳过"):label(step.answer,en)}</strong>
+              </> : step.kind==="reject" ? <span>{en ? "Ruled out " : "已排除 "}{step.school.name}</span>
+                : <span>{en ? "Set earlier clues aside" : "已放下此前线索"}</span>}</div>
+              <button className={s.textButton} aria-label={(en ? "Go back to step " : "回到第 ") + (i+1) + (en ? "" : " 步")} onClick={()=>changeLog(steps.slice(0,i))}>
+                {step.kind==="answer"?(en?"Edit":"修改"):(en?"Undo":"撤回")}</button>
+            </li>)}</ol>}
+          <div className={s.actions}>
+            {steps.length>0 && <button className={s.textButton} onClick={()=>changeLog(steps.slice(0,-1))}>↶ {en ? "Undo last step" : "撤回上一步"}</button>}
+            <button className={s.textButton} onClick={reset}>{en ? "Start over" : "重新开始"}</button>
+          </div>
+        </div>}
+        <p className={s.source}>{en ? "Mainland regular higher education institutions. Ministry of Education register dated " : "中国大陆普通高等学校，名录日期 "}{source.date}{en ? ". " : "。"}
+          <a href={source.url} target="_blank" rel="noreferrer">{en ? "Official register ↗" : "教育部名录 ↗"}</a>
+        </p>
+      </aside>
     </div>
-  );
+  </div>;
 }

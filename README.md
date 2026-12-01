@@ -9,14 +9,13 @@
 - `/fun/2048` 2048 小游戏
 - `/fun/tetris` 俄罗斯方块
 - `/fun/birthday` 生日页
-- `/fun/jobti` Jobti 职业向量速写
+- `/fun/oracle` 猜大学
 - `/blog` 博客
 - `/account` 登录页
 
 ## 内容怎么改
 
 - 博客文章放在 `content/blog/`，文件名即 slug，支持 `.md`、`.txt`、`.markdown`
-- Jobti 数据放在 `app/fun/jobti/jobti-data.ts`
 - 足球数据站逻辑和数据在 `app/fun/football/`
 
 ## 代码结构
@@ -24,7 +23,7 @@
 - `app/` Next.js 页面和路由
 - `app/components/` 导航栏、语言切换、登录等通用组件
 - `app/lib/` 公共逻辑（主题、认证、博客加载等）
-- `app/fun/` 娱乐模块（游戏、足球、Jobti）
+- `app/fun/` 娱乐模块（游戏、足球）
 - `content/` 本地内容目录
   - `content/blog/` 博客文章
 - `data/` 账号数据

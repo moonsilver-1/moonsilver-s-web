@@ -29,12 +29,6 @@ const entries: Entry[] = [
     note: { zh: "自由航行", en: "Free navigation" },
   },
   {
-    href: "/fun/jobti",
-    title: { zh: "Jobti", en: "Jobti" },
-    description: { zh: "随便答几道题看看你适合干什么", en: "Answer a few questions and see what fits you" },
-    note: { zh: "测试", en: "Test" },
-  },
-  {
     href: "/fun/2048",
     title: { zh: "2048", en: "2048" },
     description: { zh: "没事滑两下合成大数字", en: "Swipe around and chase bigger numbers" },
@@ -73,14 +67,8 @@ const entries: Entry[] = [
   {
     href: "/fun/oracle",
     title: { zh: "猜大学", en: "University Oracle" },
-    description: { zh: "想一所大学我来猜", en: "Think of a university, I'll guess it" },
+    description: { zh: "想一所中国大陆高校，看看我能用几条线索猜中。", en: "Think of a mainland Chinese college and see how many clues it takes me to guess it." },
     note: { zh: "游戏", en: "Game" },
-  },
-  {
-    href: "/fun/xigai",
-    title: { zh: "习概刷题", en: "Xigai Quiz" },
-    description: { zh: "969 道单选多选判断，刷题 / 错题 / 模拟考", en: "969 MCQ/TF questions, drill & mock exam" },
-    note: { zh: "复习", en: "Study" },
   },
 ];
 

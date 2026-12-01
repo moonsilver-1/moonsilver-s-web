@@ -1,0 +1,15 @@
+.private/
+.env*
+.claude/
+.codegraph/
+music/
+.next/
+test-results/
+playwright-report/
+test-*.mjs
+screenshot-preview.mjs
+/*.png
+*.log
+content/blog/*.md
+content/blog/*.markdown
+content/blog/*.txt

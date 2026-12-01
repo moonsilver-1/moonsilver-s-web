@@ -1,0 +1,13 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  min-height: 36px;
+  color: var(--app-muted);
+  font: 400 15px/1.4 var(--book-type);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: .27em;
+}
+.link span { color: var(--rust); font: 19px/1 var(--roman); }
+.link:hover, .link:focus-visible { color: var(--rust); text-decoration-color: currentColor; }

@@ -1,0 +1,89 @@
+.river-walk {
+  --shore-ink: #fff6e5;
+  --shore-warm: #f2cdab;
+  --shore-edge: max(6vw, calc((100vw - 1430px) / 2));
+}
+.publication:has(.river-walk) .masthead {
+  position: absolute; left: 50%; transform: translateX(-50%); z-index: 5;
+  color: var(--shore-ink, #fff6e5); border-color: rgb(253 241 220 / 29%);
+}
+.publication:has(.river-walk) .masthead :is(a,button):hover {color: #ffddbc}
+.publication:has(.river-walk) .mast-actions {border-color: rgb(253 241 220 / 36%)}
+.river-place {
+  position: relative; isolation: isolate; overflow: hidden; color: var(--shore-ink);
+  min-height: 540px; height: 82svh; max-height: 1050px; background: #35515e;
+}
+.river-place:first-child {height: 91svh; min-height: 580px}
+.shore-plate,.shore-surface,.shore-shade {position: absolute; inset: 0; pointer-events: none}
+.shore-plate {z-index: -4; transform: scale(1.072)}
+.shore-plate img {object-fit: cover; object-position: var(--shore-gravity) center}
+.shore-surface {z-index: -3}
+.shore-surface canvas {display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .42s ease}
+.shore-shade {
+  z-index: -2;
+  background: linear-gradient(90deg, rgb(15 33 41 / 63%), rgb(20 38 44 / 23%) 48%, transparent 76%),
+    linear-gradient(0deg, rgb(18 38 45 / 66%), transparent 48%);
+}
+#river .shore-shade {
+  background: linear-gradient(180deg, rgb(20 41 53 / 58%), transparent 24%),
+    linear-gradient(90deg, rgb(15 33 41 / 63%), rgb(20 38 44 / 22%) 46%, transparent 76%),
+    linear-gradient(0deg, rgb(18 38 45 / 69%), transparent 47%);
+}
+.shore-copy {
+  position: absolute; left: var(--shore-edge); bottom: clamp(52px, 11%, 130px);
+  width: min(49%, 690px); pointer-events: none;
+}
+.shore-date {font: 450 clamp(14px, 1.1vw, 18px)/1.55 var(--book-type); color: var(--shore-warm); margin: 0 0 17px}
+.shore-copy :is(h1,h2) {
+  font: 500 clamp(56px, 6.9vw, 108px)/1.12 var(--book-type); letter-spacing: .012em;
+  text-wrap: balance; text-shadow: 0 2px 22px rgb(15 29 36 / 30%);
+}
+html[lang=en] .shore-copy :is(h1,h2) {font-weight: 400; font-size: clamp(64px, 6.7vw, 100px); line-height: .99; letter-spacing: -.045em}
+.shore-copy blockquote,.shore-copy h2 + p {
+  font: 440 clamp(16px, 1.4vw, 21px)/1.85 var(--book-type); margin: 17px 0 18px; max-width: 25em; text-wrap: pretty;
+  text-shadow: 0 1px 12px rgb(15 29 36 / 70%);
+}
+.shore-enter {
+  min-height: 43px; display: inline-flex; align-items: center; gap: 16px; border-bottom: 1px solid #e6cbae;
+  pointer-events: auto; font-size: 17px;
+}
+.shore-enter span {color: var(--shore-warm); transition: transform .2s ease}
+.shore-enter:hover span {transform: translate(2px,-2px)}
+.shore-object {position: absolute; z-index: 0; visibility: hidden; cursor: pointer; touch-action: pan-y}
+.shore-object span {
+  opacity: 0; transform: translate(-50%, 3px); position: absolute; left: 50%; top: 50%;
+  font: 14px/1.4 var(--book-type); padding: 6px 11px; color: #fff6e5;
+  background: rgb(29 48 54 / 88%); white-space: nowrap; pointer-events: none; transition: opacity .18s, transform .18s;
+}
+@media (hover:hover) and (pointer:fine) {
+  .shore-object:hover span {opacity: 1; transform: translate(-50%, 0)}
+}
+.shore-next {
+  position:absolute; bottom: clamp(27px, 5%, 58px); right: var(--shore-edge); display:inline-flex; align-items:center;
+  gap: 10px; min-height:44px; font: 460 14px/1.4 var(--book-type); color: #f4ebdb; text-shadow: 0 1px 8px #243b42;
+}
+.shore-next span {color: var(--shore-warm)}
+.river-place a:focus-visible {outline: 2px solid #f5d2af; outline-offset: 5px}
+.shore-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 19px var(--shore-edge); color: var(--ink); background: var(--paper); font-size: 14px;
+}
+@media(max-width:760px) {
+  .river-walk {--shore-edge: 21px}
+  .river-place,.river-place:first-child {height: 85svh; min-height: 570px; max-height: 900px}
+  .river-place:first-child {height: 91svh}
+  .shore-copy {width: min(calc(100% - 42px), 480px); bottom: 72px}
+  .shore-copy :is(h1,h2) {font-size: clamp(44px, 10vw, 70px)}
+  html[lang=en] .shore-copy :is(h1,h2) {font-size: clamp(47px, 10vw, 72px); max-width: 9em}
+  .shore-copy blockquote,.shore-copy h2 + p {font-size:16px; line-height:1.7; margin: 12px 0 9px; max-width: 24em}
+  .shore-date {margin-bottom: 9px; font-size: 14px}
+  .shore-enter {font-size: 16px}
+  .shore-next {bottom: 15px}
+  .shore-shade,#river .shore-shade {
+    background: linear-gradient(0deg,rgb(16 36 44 / 88%) 0%,rgb(19 37 44 / 65%) 28%,transparent 64%),
+      linear-gradient(180deg,rgb(24 45 55 / 47%),transparent 25%);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .river-walk *, .river-walk *::before {animation: none !important; transition: none !important}
+}

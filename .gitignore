@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
 
 # next.js
 /.next/
@@ -47,6 +49,7 @@ music/
 
 # claude local config
 .claude/
+.codegraph/
 
 # debug
 npm-debug.log*
@@ -71,7 +74,9 @@ screenshot-preview.mjs
 *.tsbuildinfo
 next-env.d.ts
 
-# content (plain text is encrypted, only .enc committed)
+# Public blog sources
 content/blog/*.md
 content/blog/*.markdown
 content/blog/*.txt
+
+/.private/

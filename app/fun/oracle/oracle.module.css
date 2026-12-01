@@ -1,0 +1,65 @@
+.page {
+  width: min(1050px, calc(100% - 2.5rem));
+  margin: 0 auto;
+  padding: clamp(6rem, 13vh, 10rem) 0 6rem;
+  color: var(--app-fg);
+}
+.header { margin-bottom: clamp(1.7rem, 4vw, 3rem); }
+.back, .eyebrow, .option small, .source, .actions, .schools small, .resultCount, .chooseForm label, .searchLabel, .textButton {
+  font-family: system-ui, sans-serif;
+}
+.back, .source, .stage > p, .history > p, .resultCount { color: var(--app-muted); }
+.back { display: inline-block; font-size: .9rem; text-decoration: none; }
+.back:hover, .textButton:hover, .source a:hover { color: var(--rust); }
+.header h1 { margin: .7rem 0 .55rem; font-size: clamp(3.1rem,7vw,5.3rem); line-height: 1.12; letter-spacing: -.045em; font-weight: 520; }
+.header > p { max-width: 47rem; font-size: clamp(1rem,2vw,1.22rem); line-height: 1.75; color: var(--app-muted); }
+.layout { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(240px,.82fr); gap: clamp(1rem,3vw,2.5rem); align-items: start; }
+.stage { background: var(--app-surface); border: 1px solid var(--app-border-strong); border-top: 3px solid var(--rust); padding: clamp(1.35rem,3.4vw,2.65rem); min-width: 0; }
+.stage h2 { margin: 0 0 .85rem; font-size: clamp(1.55rem,3.55vw,2.45rem); line-height: 1.38; font-weight: 560; overflow-wrap: anywhere; }
+.stage h2:focus { outline: none; }
+.stage > p:not(.eyebrow) { margin: 0 0 1.4rem; line-height: 1.75; }
+.stage .eyebrow, .eyebrow { margin: 0 0 .86rem; color: var(--rust); font-size: .82rem; font-weight: 650; letter-spacing: .04em; }
+.stage .schoolName { font-size: clamp(2.05rem,4.6vw,3.5rem); }
+.primary,.quiet,.option,.textButton,.schools button { cursor: pointer; }
+.primary,.quiet { min-height: 46px; padding: .65rem 1.3rem; line-height: 1.4; font-weight: 600; }
+.primary { background: var(--app-fg); border: 1px solid var(--app-fg); color: var(--app-bg); }
+.primary:hover:not(:disabled) { background: var(--rust); border-color: var(--rust); }
+.primary:disabled { opacity: .5; cursor: default; }
+.quiet { border: 1px solid var(--app-border-strong); background: transparent; color: var(--app-fg); }
+.textButton { display: inline-flex; align-items: center; min-height: 42px; font-size: .87rem; color: var(--app-fg); text-underline-offset: .25em; text-decoration: underline; text-decoration-color: var(--app-border-strong); }
+.stage > .textButton { display:flex; margin: 1rem 0 0; }
+.answers { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .55rem; }
+.option { display: flex; flex-direction: column; align-items: flex-start; text-align: left; justify-content: center; min-height: 48px; padding: .62rem .88rem; border: 1px solid var(--app-border); background: var(--app-bg); color: var(--app-fg); }
+.option:hover,.quiet:hover,.schools button:hover { border-color: var(--rust); background: color-mix(in srgb,var(--rust) 7%,var(--app-surface)); }
+.option span { font-size: 1.08rem; font-weight: 600; }
+.option small,.schools small { display: block; margin-top: .26rem; color: var(--app-muted); font-size: .76rem; line-height: 1.55; }
+.actions { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; margin-top: 1.15rem; }
+.shortlist { margin-top: 1.25rem; padding-top: .75rem; border-top: 1px solid var(--app-border); }
+.notebook { padding: 1.05rem .4rem .4rem; border-top: 1px solid var(--app-border-strong); }
+.count { font-family: var(--roman), Georgia, serif; font-size: clamp(3rem,5vw,4.4rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.count small { font-size: .96rem; font-family: system-ui,sans-serif; color: var(--app-muted); }
+.history { margin-top: 1.45rem; padding-top: 1rem; border-top: 1px solid var(--app-border); }
+.history h3 { font-weight: 600; margin: 0 0 .6rem; }
+.history > p,.history small { font-size: .81rem; }
+.history li { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .65rem 0; border-bottom: 1px solid var(--app-border); }
+.history li > div { display: grid; gap: .15rem; min-width: 0; }
+.history small,.inactive { color: var(--app-muted); }
+.history li .textButton { flex: none; }
+.inactive strong { text-decoration: line-through; }
+.source { margin: 1.25rem 0 0; font-size: .75rem; line-height: 1.65; }
+.source a { text-decoration: underline; text-underline-offset: .2em; }
+.directory { margin-top: .9rem; }
+.chooseForm label,.searchLabel { display: grid; gap: .45rem; font-size: .86rem; }
+.chooseForm select,.searchLabel input { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--app-border-strong); background: var(--app-bg); color: var(--app-fg); padding: .5rem .7rem; font-size: 1rem; }
+.chooseForm .primary { margin-top: .75rem; }
+.resultCount { margin: .6rem 0; font-size: .8rem; }
+.schools { max-height: 22rem; overflow: auto; list-style: none; }
+.schools li > * { display:block; width:100%; padding:.58rem .25rem; text-align:left; border-bottom:1px solid var(--app-border); }
+.page button:focus-visible,.page a:focus-visible,.page input:focus-visible,.page select:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+@media (max-width: 740px) {
+  .page { width: min(100% - 1.75rem, 40rem); padding-top: 5.6rem; }
+  .layout { grid-template-columns: 1fr; }
+  .notebook { padding: .95rem .2rem; }
+  .count { font-size: 2.9rem; }
+}
+@media (max-width: 420px) { .stage { padding: 1.12rem; } .answers { gap:.45rem; } .option { padding:.55rem .65rem; } }

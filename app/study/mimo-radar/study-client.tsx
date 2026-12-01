@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useSiteLanguage } from "@/app/components/language-provider";
+import { SceneReturn } from "@/app/components/scene-return";
 
 type Section = {
   id: string;
@@ -83,6 +84,7 @@ export default function StudyClient({ sections }: { sections: Section[] }) {
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--app-muted)] md:text-base font-serif">
               {subtitle}
             </p>
+            <div className="mt-3"><SceneReturn scene="echo" /></div>
           </div>
 
           <div className="flex flex-col gap-16">

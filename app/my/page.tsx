@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {useSiteLanguage} from "../components/language-provider";
 
@@ -24,7 +24,8 @@ type ContestAct = {
   badgeTone: string;
   items: Array<{
     id: string;
-    level: "ams" | "national-2" | "national-3" | "provincial-1" | "provincial-2" | "provincial-3" | "silver" | "bronze";
+    anchor?: string;
+    level: "ams" | "national-1" | "national-2" | "national-3" | "provincial-1" | "provincial-2" | "provincial-3" | "silver" | "bronze";
     award: LocaleText;
     name: LocaleText;
     storySnippet: LocaleText;
@@ -160,12 +161,13 @@ const contestActs: ContestAct[] = [
       },
       {
         id: "c_physics",
-        level: "provincial-1",
-        award: { zh: "浙江省一等奖 直通国赛", en: "Provincial 1st Advanced to Nationals" },
-        name: { zh: "浙江省大学生物理实验与科技创新竞赛", en: "Physics Experiment & Tech Innovation" },
+        anchor: "physics-award",
+        level: "national-1",
+        award: { zh: "全国一等奖", en: "National First Prize" },
+        name: { zh: "大学生物理实验创新竞赛（物创）", en: "University Physics Experiment and Innovation Competition" },
         storySnippet: {
-          zh: "深入微观物理机制，设计高灵敏度空间测量装置，全省决胜直通全国舞台。",
-          en: "Precision physical instrumentation that won provincial first and a national berth.",
+          zh: "研究微观物理机制，设计高灵敏度空间测量装置。",
+          en: "Investigated the underlying microscopic physics and designed a high-sensitivity instrument for spatial measurements.",
         },
       },
       {
@@ -293,15 +295,36 @@ const researchLogs: ResearchLog[] = [
 
 export default function MyPersonalPage(){
   const {language:l}=useSiteLanguage(),en=l==="en";
-  const [current,setCurrent]=useState(0),act=contestActs[current];
+  const [selection,select]=useState({ index: 0, anchor: "" });
+  const act=contestActs[selection.index];
+
+  useEffect(() => {
+    function followAnchor() {
+      const anchor = window.location.hash.slice(1);
+      if (!anchor) return;
+      const index = contestActs.findIndex(group => group.items.some(item => item.anchor === anchor));
+      if (index >= 0) select({ index, anchor });
+    }
+    followAnchor();
+    window.addEventListener("hashchange", followAnchor);
+    return () => window.removeEventListener("hashchange", followAnchor);
+  }, []);
+
+  useEffect(() => {
+    if (!selection.anchor) return;
+    const article = document.getElementById(selection.anchor);
+    article?.focus({ preventScroll: true });
+    article?.scrollIntoView({ block: "center" });
+  }, [selection]);
   return <div className="leaf-page dossier">
     <header className="section-opening"><div><p className="rubric">Moonsilver · About</p><h1>{en?"About me":"关于我"}</h1>
       <p>{en?"Notes on automation, contests and signal processing.":"学自动化，做比赛，也写一点雷达和信号处理的笔记。"}</p><Link href="/blog">{en?"Read my journal":"读我的日记"} ↗</Link></div>
       <img src="/folio/echo.webp" alt="" width="720" height="724"/></header>
     <section><h2>{en?"Academic record":"学业记录"}</h2><div className="record-grid">{academicMilestones.map(item=><article key={item.id}>
       <small>{item.tag[l]}</small><h3>{item.title[l]}</h3><strong>{item.metric[l]}</strong><p>{item.note[l]}</p></article>)}</div></section>
-    <section><h2>{en?"Competitions":"竞赛经历"}</h2><div className="act-tabs">{contestActs.map((a,i)=><button key={a.id} aria-pressed={i===current} onClick={()=>setCurrent(i)}>{a.themeTitle[l]}</button>)}</div>
-    <p>{act.themeEpigraph[l]}</p><div className="record-grid">{act.items.map(item=><article key={item.id}><small>{item.award[l]}</small><h3>{item.name[l]}</h3><p>{item.storySnippet[l]}</p></article>)}</div></section>
+    <section><h2>{en?"Competitions":"竞赛经历"}</h2>
+    <div className="act-tabs">{contestActs.map((a,i)=><button key={a.id} aria-pressed={i===selection.index} onClick={()=>select({ index: i, anchor: "" })}>{a.themeTitle[l]}</button>)}</div>
+    <p>{act.themeEpigraph[l]}</p><div className="record-grid">{act.items.map(item=><article key={item.id} id={item.anchor} tabIndex={item.anchor ? -1 : undefined}><small>{item.award[l]}</small><h3>{item.name[l]}</h3><p>{item.storySnippet[l]}</p></article>)}</div></section>
     <section><h2>{en?"Research journal":"研究手记"}</h2>{researchLogs.map(log=><article className="record" key={log.id}><small>{log.stage[l]}</small><h3>{log.title[l]}</h3><p>{log.subtitle[l]}</p><p>{log.narrative[l]}</p><strong>{log.stats[l]}</strong></article>)}</section>
   </div>;
 }

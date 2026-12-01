@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useSiteLanguage } from "@/app/components/language-provider";
 import { useHarborMission, type HelmControl } from "./use-harbor-mission";
 import s from "./harbor.module.css";
@@ -11,7 +11,7 @@ const keys: Record<string, HelmControl> = {
 };
 const bearings = { zh: ["北","东北","东","东南","南","西南","西","西北"], en: ["N","NE","E","SE","S","SW","W","NW"] };
 
-export default function HarborMission({ short, onExit }: { short: boolean; onExit: (rescued: boolean) => void }) {
+export default function HarborMission({ short, onExit, sceneReturn }: { short: boolean; onExit: (rescued: boolean) => void; sceneReturn?: ReactNode }) {
   const { language } = useSiteLanguage(), en = language === "en";
   const world = useRef<HTMLCanvasElement>(null), chart = useRef<HTMLCanvasElement>(null), radar = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null), primary = useRef<HTMLButtonElement>(null);
@@ -80,6 +80,7 @@ export default function HarborMission({ short, onExit }: { short: boolean; onExi
     onKeyDown={event => keyboard(event, true)} onKeyUp={event => keyboard(event, false)}>
     <header className={s.toolbar}>
       <button onClick={() => onExit(won)}>← {en ? "Return to dock" : "返回码头"}</button>
+      {sceneReturn}
       {game.hasWorld && <button aria-pressed={game.useChart} onClick={() => { game.switchView(); if (running) stage.current?.focus(); }}>
         {en ? "Chart view" : "俯视航图"}
       </button>}
