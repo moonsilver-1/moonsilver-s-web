@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import SearchBar from "@/app/components/search-bar";
@@ -15,6 +16,18 @@ type Entry = {
 };
 
 const entries: Entry[] = [
+  {
+    href: "/fun/tide-run",
+    title: { zh: "钱塘江夜航", en: "Tide Run" },
+    description: { zh: "越过木排，压弯逃潮。途中接听求救信号，或者单独挑战十五道航门的计时赛。", en: "Jump rafts and bank into bends ahead of the tide. Answer a harbor distress call or try the fifteen-gate time trial." },
+    note: { zh: "3D 竞速", en: "3D racing" },
+  },
+  {
+    href: "/fun/tide-run/harbor",
+    title: { zh: "夜港搜救", en: "Harbor Rescue" },
+    description: { zh: "驾驶两座救援艇，用声呐找人，自己规划绕礁和返港的路线。", en: "Scan the harbor for survivors and plot a route home with room for two passengers." },
+    note: { zh: "自由航行", en: "Free navigation" },
+  },
   {
     href: "/fun/jobti",
     title: { zh: "Jobti", en: "Jobti" },
@@ -93,7 +106,7 @@ export default function FunPage() {
       ? {
           label: "Entertainment",
           title: "Fun",
-          description: "Some stuff I built when I was bored",
+          description: "Take a boat out on the Qiantang, or pull up a chair for a board game.",
           search: "Search games...",
           empty: "No matching games found.",
           footer: "Pick one and go",
@@ -102,7 +115,7 @@ export default function FunPage() {
       : {
           label: "娱乐",
           title: "Fun",
-          description: "无聊时候做的一些小东西",
+          description: "去钱塘江上跑一圈，或拉把椅子坐下对弈。",
           search: "搜点东西...",
           empty: "没找到相关的",
           footer: "随便挑一个玩玩",
@@ -122,10 +135,12 @@ export default function FunPage() {
 
   const en=language==="en";
   return <div className="leaf-page">
-    <section className="section-opening"><div><p className="rubric">{en?"Playroom":"Playroom · 游戏"}</p>
-      <h1>{en?"At the table":"来玩一局"}</h1><p>{copy.description}</p>
+    <section className="section-opening"><div>
+      <h1>{en?"Playroom":"来玩一局"}</h1><p>{copy.description}</p>
       <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder={copy.search}/></div>
-      <img src="/folio/stones.webp" alt="" width="720" height="724"/></section>
+      <Link href="/fun/tide-run" aria-label={en?"Play Tide Run":"玩钱塘江夜航"} style={{border:0,margin:0}}>
+        <Image src="/folio/tide-run.webp" alt="" width={920} height={535} unoptimized />
+      </Link></section>
     {showInterEasterEgg && <aside className="note-sheet" aria-label={copy.easterEggAria}>FORZA INTER · Two stars, one faith.</aside>}
     <div className="work-index">{filteredEntries.map(entry=><Link href={entry.href} key={entry.href}>
       <small>{entry.note[language]}</small><div><h2>{entry.title[language]}</h2><p>{entry.description[language]}</p></div><i>↗</i>

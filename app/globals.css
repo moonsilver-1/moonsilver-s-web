@@ -139,13 +139,22 @@ html[data-theme="light"] .study-prose .mono-block {
   --paper:#eee8d9;--ink:#242e32;--rust:#993d28;--line:#bcb6a7;
   --app-bg:var(--paper);--app-fg:var(--ink);--app-muted:#655f55;--app-surface:#f7f2e6;
   --card-inner:#f3eddf;--app-border:#c9c1ad;--app-border-strong:#8c877b;
+  --desk-light:rgb(235 204 152 / 29%);
   --song:"Folio Song","Folio Text","Noto Serif SC","Songti SC",SimSun,serif;
   --roman:"Folio Roman",Baskerville,Georgia,serif;--book-type:var(--roman),var(--song);
   --mast-height:78px;color-scheme:light;
 }
 html[data-theme=dark]{
-  --paper:#232a2a;--ink:#f1e8d7;--rust:#eda484;--line:#66685d;
-  --app-muted:#beb7a6;--app-surface:#2e3634;--card-inner:#29312f;--app-border:#54594f;--app-border-strong:#848778;
+  --paper:#40536e;
+  --ink:#f8f3e7;
+  --rust:#ffd2b8;
+  --line:#8a9db2;
+  --app-muted:#dfdfd7;
+  --app-surface:#4a5d78;
+  --card-inner:#435671;
+  --app-border:#7388a1;
+  --app-border-strong:#afc2d4;
+  --desk-light:rgb(169 202 225 / 24%);
   color-scheme:dark;
 }
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.7 var(--book-type);-webkit-font-smoothing:antialiased}

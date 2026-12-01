@@ -1,3 +1,5 @@
+export const goMoves = [[2, 5], [6, 3], [3, 2], [4, 2], [2, 2], [6, 4]] as const;
+
 export const leaves = [
   {
     image: "/folio/river.webp", href: "/blog/钱塘江骑车",

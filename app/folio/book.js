@@ -1,5 +1,6 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { goMoves } from "./leaves";
 
 const ink=0x243b47, blue=0x456577, red=0xb04c31, paper=0xf2e5c7, wood=0xb79869;
 const W=1.9,D=2.45;
@@ -42,14 +43,23 @@ function river(parent){
     bar(parent,[.25,.55,z],[1.62,.55,z],.018,ink);
   }
   const bike=new T.Group();bike.position.set(.99,.015,.77);bike.rotation.y=-.22;parent.add(bike);
+  const wheels=[];
   for(const x of [-.24,.24]){
     const rim=solid(bike,new T.TorusGeometry(.165,.014,8,36),ink,x,.167,0);
+    wheels.push(rim);
     for(let i=0;i<6;i++)bar(rim,[0,0,0],[.16*Math.cos(i*Math.PI/3),.16*Math.sin(i*Math.PI/3),0],.003,wood);
   }
   const joints=[[-.24,.17,0],[-.09,.38,0],[.015,.17,0],[.16,.38,0],[.24,.17,0]];
   for(const [a,b] of [[0,1],[1,2],[2,0],[2,3],[3,1],[3,4]])bar(bike,joints[a],joints[b],.014,red);
   box(bike,-.1,.405,0,.13,.037,.065,ink);
   bar(bike,[.16,.38,0],[.14,.47,0],.012,ink);bar(bike,[.14,.47,-.06],[.14,.47,.06],.012,ink);
+  return position=>{
+    const angle=position*Math.PI/2;
+    bike.position.x=.96+.43*Math.sin(angle);
+    bike.position.z=.77+.13*Math.cos(angle);
+    bike.rotation.y=Math.atan2(.13*Math.sin(angle),.43*Math.cos(angle))-.2;
+    for(const wheel of wheels)wheel.rotation.z=-position*3.3;
+  };
 }
 function stones(parent){
   const size=1.55, gap=size/8;
@@ -67,11 +77,25 @@ function stones(parent){
     solid(parent,new T.CylinderGeometry(.185,.185,.015,24),ink,x,.145,1);
     for(let i=0;i<7;i++)solid(parent,new T.SphereGeometry(.068,12,8),c,x+.113*Math.cos(i),.16+.025*(i%2),1+.1*Math.sin(i)).scale.y=.65;
   }
+  const moves=goMoves.map(([x,z],i)=>{
+    const stone=solid(parent,new T.SphereGeometry(.09,20,10),i%2?paper:ink,.95+(x-4)*gap,.245,(z-4)*gap-.04);
+    stone.scale.y=.54;
+    stone.visible=false;
+    return stone;
+  });
+  return position=>{
+    const count=position%(moves.length+1);
+    moves.forEach((stone,i)=>{
+      stone.visible=i<count;
+      stone.position.y=.245+.48*Math.max(0,i+1-count);
+    });
+  };
 }
 function radar(parent){
   box(parent,.98,.08,-.14,.86,.13,.8,blue);
   solid(parent,new T.CylinderGeometry(.13,.32,.62,8),paper,.98,.44,-.14);
-  const dish=new T.Group();dish.position.set(.98,.72,-.14);dish.rotation.z=-.52;dish.rotation.x=.29;parent.add(dish);
+  const swivel=new T.Group();swivel.position.set(.98,.72,-.14);parent.add(swivel);
+  const dish=new T.Group();dish.rotation.z=-.52;dish.rotation.x=.29;swivel.add(dish);
   const profile=Array.from({length:14},(_,i)=>new T.Vector2(i*.047,.0017*i*i));
   const bowl=solid(dish,new T.LatheGeometry(profile,48),paper,0,0,0);bowl.material.side=T.DoubleSide;
   for(let i=0;i<3;i++){
@@ -84,9 +108,10 @@ function radar(parent){
     box(parent,x,.10,.78,.05,.19,.05,ink);
     const panel=box(parent,x,.22,.78,.45,.04,.35,blue);panel.rotation.x=.28;
   }
+  return position=>{swivel.rotation.y=position*Math.PI/3;};
 }
 
-export function mountBook(canvas, images, openWork, onOpen) {
+export function mountBook(canvas, images, openWork, onOpen, onSceneAction) {
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -117,20 +142,33 @@ export function mountBook(canvas, images, openWork, onOpen) {
   const outer=new T.MeshBasicMaterial({map:textures[0]});
   const inner=new T.MeshBasicMaterial({map:textures[0]});
   const jacket=solid(cover,new T.PlaneGeometry(W-.13,D-.18),outer,W/2,.032,0);jacket.rotation.x=-Math.PI/2;
-  const mat=box(cover,W/2,-.034,0,W-.07,.009,D-.08,paper);
+  box(cover,W/2,-.034,0,W-.07,.009,D-.08,paper);
   const print=solid(cover,new T.PlaneGeometry(W-.23,D-.39),inner,W/2,-.041,0);
-  print.rotation.set(Math.PI/2,0,Math.PI);print.userData.link=true;mat.userData.link=true;
+  print.rotation.set(Math.PI/2,0,Math.PI);
   const folds=[river,stones,radar].map(build=>{
-    const group=new T.Group();group.position.y=.232;group.userData.link=true;book.add(group);build(group);return group;
+    const group=new T.Group();group.position.y=.232;book.add(group);
+    return {group,update:build(group)};
   });
   const cast=new T.Raycaster(), mouse=new T.Vector2();
-  let selected=0,amount=1,animation=0;
+  let selected=0,amount=1,animation=0,scenePosition=0,sceneFrame=0;
   const render=()=>renderer.render(scene,camera);
+  function setSceneStep(step){
+    cancelAnimationFrame(sceneFrame);
+    const from=scenePosition,start=performance.now();
+    const duration=matchMedia("(prefers-reduced-motion: reduce)").matches||from===step?0:650;
+    function advance(now){
+      const t=duration?Math.min(1,(now-start)/duration):1;
+      scenePosition=from+(step-from)*t*t*(3-2*t);
+      folds[selected].update(scenePosition);render();
+      if(t<1)sceneFrame=requestAnimationFrame(advance);
+    }
+    advance(start);
+  }
   function pose(){
     cover.rotation.z=amount*2.76;
     for(let i=0;i<folds.length;i++){
-      folds[i].visible=i===selected && amount>.06;
-      folds[i].scale.y=Math.max(.001,amount**2);
+      folds[i].group.visible=i===selected && amount>.06;
+      folds[i].group.scale.y=Math.max(.001,amount**2);
     }
     book.position.x=-W*(1-amount)*.48;
     render();
@@ -147,6 +185,8 @@ export function mountBook(canvas, images, openWork, onOpen) {
     step(start);
   }
   function select(index){
+    cancelAnimationFrame(sceneFrame);
+    scenePosition=0;folds[index].update(0);
     selected=index;outer.map=textures[index];inner.map=textures[index];pose();
   }
   function resize(){
@@ -158,28 +198,40 @@ export function mountBook(canvas, images, openWork, onOpen) {
   const observer=new ResizeObserver(resize);observer.observe(canvas);
   controls.addEventListener("change",render);
   let down=null;
-  function pointerDown(e){down=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;}
+  function pointerDown(e){down=e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;}
+  function pointerMove(e){
+    if(down && e.pointerId===down.id && Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down=null;
+  }
+  function pointerCancel(){down=null;}
   function pointerUp(e){
-    if(!down||!e.isPrimary||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+    pointerMove(e);
+    if(!down||down.id!==e.pointerId)return;
     down=null;
     const r=canvas.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);
     cast.setFromCamera(mouse,camera);
-    const hit=cast.intersectObjects([cover,...book.children.filter(o=>o.isMesh),...folds.filter(f=>f.visible)],true)[0];
+    const targets=[cover,...book.children.filter(o=>o.isMesh)];
+    if(folds[selected].group.visible)targets.push(folds[selected].group);
+    const hit=cast.intersectObjects(targets,true).find(({object})=>object.visible);
     if(!hit)return;
-    if(amount>.92)openWork(selected);
+    if(amount>.92){
+      if(hit.object.parent===cover)openWork(selected);
+      else onSceneAction();
+    }
     else if(amount<.05){setOpen(true);onOpen();}
   }
   canvas.addEventListener("pointerdown",pointerDown);canvas.addEventListener("pointerup",pointerUp);
+  canvas.addEventListener("pointermove",pointerMove);canvas.addEventListener("pointercancel",pointerCancel);
   resize();select(0);
-  return {select,setOpen,turn(){
+  return {select,setOpen,setSceneStep,turn(){
     const offset=camera.position.clone().sub(controls.target).applyAxisAngle(new T.Vector3(0,1,0),Math.PI/6);
     camera.position.copy(controls.target).add(offset);controls.update();render();
   },reset(){controls.reset();render();},zoom(factor){
     const v=camera.position.clone().sub(controls.target);v.setLength(T.MathUtils.clamp(v.length()*factor,controls.minDistance,controls.maxDistance));
     camera.position.copy(controls.target).add(v);controls.update();render();
   },dispose(){
-    observer.disconnect();controls.dispose();cancelAnimationFrame(animation);
+    observer.disconnect();controls.dispose();cancelAnimationFrame(animation);cancelAnimationFrame(sceneFrame);
     canvas.removeEventListener("pointerdown",pointerDown);canvas.removeEventListener("pointerup",pointerUp);
+    canvas.removeEventListener("pointermove",pointerMove);canvas.removeEventListener("pointercancel",pointerCancel);
     const materials=new Set(),geometry=new Set();scene.traverse(o=>{if(o.geometry)geometry.add(o.geometry);if(o.material)materials.add(o.material);});
     geometry.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());lamp.shadow.dispose();renderer.dispose();
   }};
