@@ -164,94 +164,6 @@ function OracleStyles({ isLight }: { isLight: boolean }) {
   );
 }
 
-function GoatOracleRow() {
-  return (
-    <div className="flex items-end justify-center gap-3 sm:gap-4">
-      <GoatSprite variant="think" tone="amber" />
-      <GoatSprite variant="read" tone="blue" className="-mb-1 scale-110" />
-      <GoatSprite variant="point" tone="green" />
-    </div>
-  );
-}
-
-function GoatSprite({
-  variant,
-  tone,
-  className = "",
-}: {
-  variant: "think" | "read" | "point";
-  tone: "amber" | "blue" | "green";
-  className?: string;
-}) {
-  const colors =
-    tone === "amber"
-      ? { fur: "#e6c58d", accent: "#9c6a18", glow: "rgba(194,146,33,0.22)" }
-      : tone === "blue"
-        ? { fur: "#d7e6ff", accent: "#4c67cc", glow: "rgba(91,119,255,0.22)" }
-        : { fur: "#d8eed9", accent: "#2b7f4d", glow: "rgba(50,160,104,0.20)" };
-
-  const pose =
-    variant === "think"
-      ? "translate(2, 2)"
-      : variant === "point"
-        ? "translate(1, 0)"
-        : "translate(0, 0)";
-
-  return (
-    <svg
-      className={`oracle-float ${className}`}
-      viewBox="0 0 120 150"
-      width="96"
-      height="120"
-      aria-hidden="true"
-    >
-      <defs>
-        <filter id={`shadow-${tone}`}>
-          <feDropShadow dx="0" dy="8" stdDeviation="8" floodColor={colors.glow} />
-        </filter>
-      </defs>
-      <g filter={`url(#shadow-${tone})`} transform={pose}>
-        <ellipse cx="60" cy="130" rx="28" ry="10" fill="rgba(0,0,0,0.10)" />
-        <path d="M38 98c2-24 2-31 22-31s20 7 22 31v11H38z" fill={colors.fur} />
-        <path d="M46 40c0 10 6 19 14 19s14-9 14-19-6-17-14-17-14 7-14 17Z" fill={colors.fur} />
-        <path d="M41 26c-6-7-10-15-8-20 3-5 11-2 16 5" fill="none" stroke={colors.accent} strokeWidth="4" strokeLinecap="round" />
-        <path d="M79 26c6-7 10-15 8-20-3-5-11-2-16 5" fill="none" stroke={colors.accent} strokeWidth="4" strokeLinecap="round" />
-        <path d="M28 50c7-2 13-4 18-4" fill="none" stroke={colors.accent} strokeWidth="5" strokeLinecap="round" />
-        <path d="M92 50c-7-2-13-4-18-4" fill="none" stroke={colors.accent} strokeWidth="5" strokeLinecap="round" />
-        <path d="M51 54c2 0 4 2 4 4s-2 4-4 4-4-2-4-4 2-4 4-4Zm18 0c2 0 4 2 4 4s-2 4-4 4-4-2-4-4 2-4 4-4Z" fill={colors.accent} />
-        <path d="M57 63c2 3 5 3 6 0" fill="none" stroke={colors.accent} strokeWidth="3" strokeLinecap="round" />
-        <path d="M33 72c8 7 14 10 27 10s21-3 27-10" fill="none" stroke={colors.accent} strokeWidth="3" strokeLinecap="round" />
-        <path d="M38 101c-9 7-12 20-12 29" fill="none" stroke={colors.accent} strokeWidth="6" strokeLinecap="round" />
-        <path d="M82 101c9 7 12 20 12 29" fill="none" stroke={colors.accent} strokeWidth="6" strokeLinecap="round" />
-        <path d="M50 99v22" stroke={colors.accent} strokeWidth="5" strokeLinecap="round" />
-        <path d="M70 99v22" stroke={colors.accent} strokeWidth="5" strokeLinecap="round" />
-        {variant === "think" ? (
-          <g transform="translate(82 80)">
-            <circle cx="0" cy="0" r="13" fill="rgba(255,255,255,0.42)" />
-            <circle cx="0" cy="0" r="7" fill={colors.accent} opacity="0.8" />
-          </g>
-        ) : null}
-        {variant === "read" ? (
-          <rect x="18" y="86" width="22" height="16" rx="4" fill="rgba(255,255,255,0.55)" stroke={colors.accent} strokeWidth="2" />
-        ) : null}
-        {variant === "point" ? (
-          <path d="M95 91l14-2 2 8-14 4" fill="rgba(255,255,255,0.48)" stroke={colors.accent} strokeWidth="2" />
-        ) : null}
-      </g>
-    </svg>
-  );
-}
-
-function GoatOracleBackdrop() {
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute left-1/2 top-16 h-56 w-56 -translate-x-1/2 rounded-full bg-[rgba(100,116,255,0.08)] blur-3xl" />
-      <div className="absolute left-[-4rem] top-1/3 h-44 w-44 rounded-full bg-[rgba(148,163,184,0.08)] blur-3xl" />
-      <div className="absolute right-[-3rem] top-1/2 h-48 w-48 rounded-full bg-[rgba(16,185,129,0.06)] blur-3xl" />
-    </div>
-  );
-}
-
 export function OracleClient() {
   const { language } = useSiteLanguage();
   const theme = useThemeMode();
@@ -342,7 +254,6 @@ export function OracleClient() {
   return (
     <div className="oracle-shell min-h-screen bg-[var(--app-bg)] pt-20 text-[var(--app-fg)] transition-colors duration-300 page-enter">
       <OracleStyles isLight={isLight} />
-      <GoatOracleBackdrop />
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 pb-20">
         <div className="mb-8">
@@ -356,8 +267,8 @@ export function OracleClient() {
         </div>
 
         <div className="grid gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-start">
-          <section className="oracle-card oracle-panel relative overflow-hidden rounded-[30px] p-6 sm:p-8">
-            <div className="oracle-focus absolute inset-0 opacity-80" />
+          <section className="oracle-card oracle-panel relative overflow-hidden rounded-sm p-6 sm:p-8">
+
             <div className="relative">
               <p className="text-xs font-medium uppercase tracking-[0.26em] text-[var(--app-muted)]">
                 Oracle
@@ -373,21 +284,14 @@ export function OracleClient() {
                   {copy.intro}
                 </p>
               ) : null}
-
-              <div className="mt-8 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/55 p-5">
-                <GoatOracleRow />
-              </div>
             </div>
           </section>
 
-          <section className="oracle-card oracle-panel relative overflow-hidden rounded-[30px] p-5 sm:p-8">
+          <section className="oracle-card oracle-panel relative overflow-hidden rounded-sm p-5 sm:p-8">
             <div className="relative">
               {state.phase === "intro" ? (
                 <div className="oracle-card-in">
-                  <div className="rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-5">
-                    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-[var(--app-border-strong)] bg-[var(--app-surface)]/90">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(124,140,255,0.75),rgba(124,140,255,0.18)_42%,transparent_70%)]" />
-                    </div>
+                  <div className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-5">
                     <h2 className="mt-5 text-2xl font-semibold tracking-tight">{copy.title}</h2>
                     <p className="mt-2 text-sm leading-7 text-[var(--app-muted)]">{copy.subtitle}</p>
                     <button
@@ -408,7 +312,7 @@ export function OracleClient() {
                   </button>
 
                   {showHowToPlay ? (
-                    <div className="oracle-card-in mt-4 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/55 p-5 text-sm leading-7 text-[var(--app-muted)]">
+                    <div className="oracle-card-in mt-4 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/55 p-5 text-sm leading-7 text-[var(--app-muted)]">
                       <p>{copy.howToPlayText}</p>
                     </div>
                   ) : null}
@@ -435,7 +339,7 @@ export function OracleClient() {
                     />
                   </div>
 
-                  <div className="mt-6 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/65 p-6">
+                  <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/65 p-6">
                     <h2 className="mt-0 text-2xl font-semibold leading-snug sm:text-3xl">
                       {language === "en" ? currentQuestion.text.en : currentQuestion.text.zh}
                     </h2>
@@ -469,9 +373,6 @@ export function OracleClient() {
                 <div className="oracle-card-in">
                   {showThinking ? (
                     <div className="flex min-h-[30rem] flex-col items-center justify-center gap-5 text-center">
-                      <div className="oracle-float">
-                        <GoatSprite variant="think" tone="amber" className="h-[128px] w-[100px]" />
-                      </div>
                       <p className="text-xl font-medium text-[var(--app-muted)]">{copy.thinking}</p>
                     </div>
                   ) : guessedUniversity ? (
@@ -481,7 +382,7 @@ export function OracleClient() {
                       </p>
                       <p className="mt-4 text-sm text-[var(--app-muted)]">{copy.myGuess}</p>
 
-                      <div className="mt-6 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/68 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.10)]">
+                      <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/68 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.10)]">
                         <p className="text-3xl font-semibold tracking-tight sm:text-4xl">
                           {language === "en" ? guessedUniversity.name.en : guessedUniversity.name.zh}
                         </p>
@@ -512,7 +413,7 @@ export function OracleClient() {
                   <div className="text-6xl">🎉</div>
                   <h2 className="mt-5 text-3xl font-semibold">{copy.correct}</h2>
                   {guessedUniversity ? (
-                    <div className="mt-6 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-5">
+                    <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-5">
                       <p className="text-2xl font-semibold">
                         {language === "en" ? guessedUniversity.name.en : guessedUniversity.name.zh}
                       </p>
@@ -534,7 +435,7 @@ export function OracleClient() {
                     {copy.defeatedDesc}
                   </p>
                   {activeTop ? (
-                    <div className="mt-6 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-5">
+                    <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-5">
                       <p className="mt-3 text-2xl font-semibold">
                         {language === "en" ? activeTop.name.en : activeTop.name.zh}
                       </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import {
   DEFAULT_LANGUAGE,
   type SiteLanguage,
@@ -16,31 +16,35 @@ type LanguageContextValue = {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-function readInitialLanguage() {
-  if (typeof window === "undefined") {
-    return DEFAULT_LANGUAGE;
-  }
-
+function readLanguage() {
   return normalizeSiteLanguage(window.localStorage.getItem("site-lang"));
 }
 
+function subscribeLanguage(update: () => void) {
+  window.addEventListener("site-language-change", update);
+  window.addEventListener("storage", update);
+  return () => {
+    window.removeEventListener("site-language-change", update);
+    window.removeEventListener("storage", update);
+  };
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<SiteLanguage>(readInitialLanguage);
+  const language = useSyncExternalStore(subscribeLanguage, readLanguage, () => DEFAULT_LANGUAGE);
 
   useEffect(() => {
-    window.localStorage.setItem("site-lang", language);
     document.documentElement.lang = htmlLang(language);
   }, [language]);
 
   const value = useMemo<LanguageContextValue>(() => {
     function setLanguage(nextLanguage: SiteLanguage) {
-      setLanguageState(nextLanguage);
+      window.localStorage.setItem("site-lang", nextLanguage);
+      window.dispatchEvent(new Event("site-language-change"));
     }
 
     function toggleLanguage() {
-      setLanguageState((current) => (current === "en" ? "zh" : "en"));
+      setLanguage(language === "en" ? "zh" : "en");
     }
-
     return {
       language,
       setLanguage,

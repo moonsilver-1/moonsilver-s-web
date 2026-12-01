@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -889,7 +889,7 @@ function clearMPSession() {
             <div className="mt-10 grid gap-4 md:grid-cols-2">
               <button
                 onClick={() => setLobbyMode("local")}
-                className="rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
+                className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
               >
                 <div className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">本地</div>
                 <div className="mt-3 text-2xl font-bold">单机对局</div>
@@ -897,7 +897,7 @@ function clearMPSession() {
               </button>
               <button
                 onClick={() => setLobbyMode("mp")}
-                className="rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
+                className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
               >
                 <div className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">联机</div>
                 <div className="mt-3 text-2xl font-bold">在线房间</div>
@@ -907,7 +907,7 @@ function clearMPSession() {
           )}
 
           {lobbyMode === "local" && (
-            <div className="mt-10 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
+            <div className="mt-10 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
               <div className="mb-6 flex items-center justify-between gap-3 border-b border-[var(--app-border)] pb-4">
                 <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--app-muted)]">本地对局</h3>
                 <button onClick={() => setLobbyMode("choose")} className="text-xs text-[var(--app-muted)] hover:text-[var(--app-fg)]">返回选择</button>
@@ -926,7 +926,7 @@ function clearMPSession() {
           )}
 
           {lobbyMode === "mp" && (
-            <div className="mt-10 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
+            <div className="mt-10 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
               <div className="mb-6 flex items-center justify-between gap-3 border-b border-[var(--app-border)] pb-4">
                 <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--app-muted)]">联机对局</h3>
                 <button onClick={() => setLobbyMode("choose")} className="text-xs text-[var(--app-muted)] hover:text-[var(--app-fg)]">返回选择</button>
@@ -976,13 +976,13 @@ function clearMPSession() {
           <span className="text-xs font-medium uppercase tracking-[0.25em] text-[var(--app-muted)]">联机</span>
           <h1 className="mt-4 text-5xl font-bold tracking-tight md:text-6xl">湖州麻将</h1>
 
-          <div className="mt-10 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm text-center">
+          <div className="mt-10 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm text-center">
             <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">房间号</p>
             <p className="mt-2 text-4xl font-bold tracking-[0.3em]" style={{ color: "var(--mahjong-gold)" }}>{mpCode}</p>
             <p className="mt-2 text-xs text-[var(--app-muted)]">把房间号发给朋友就能加入</p>
           </div>
 
-          <div className="mt-6 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
+          <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--app-muted)]">房间昵称</h3>
@@ -1008,7 +1008,7 @@ function clearMPSession() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
+          <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
             <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--app-muted)] mb-4">玩家列表 ({mpPlayers.length}/4)</h3>
             <div className="space-y-2">
               {mpPlayers.map((p, i) => (

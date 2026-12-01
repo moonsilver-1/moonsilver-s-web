@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useSiteLanguage } from "@/app/components/language-provider";
-import { useThemeMode } from "@/app/lib/use-theme-mode";
 
 type Person = {
   name: string;
@@ -168,7 +167,7 @@ function MonthStrip({
   birthdaysByMonth: Record<number, Person[]>;
 }) {
   return (
-    <div className="rounded-[28px] border border-[var(--app-border)] bg-[var(--app-surface)]/55 p-3 backdrop-blur-sm">
+    <div className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/55 p-3 backdrop-blur-sm">
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-12">
         {monthNames.map((month, index) => {
           const value = index + 1;
@@ -180,7 +179,7 @@ function MonthStrip({
               key={month}
               type="button"
               onClick={() => setSelectedMonth(value)}
-              className={`relative flex h-14 flex-col items-center justify-center rounded-[18px] border text-xs font-medium tracking-[0.24em] transition-colors ${active
+              className={`relative flex h-14 flex-col items-center justify-center rounded-sm border text-xs font-medium tracking-[0.24em] transition-colors ${active
                 ? "border-[var(--app-border-strong)] bg-[var(--app-surface)] text-[var(--app-fg)]"
                 : "border-transparent text-[var(--app-muted)] hover:border-[var(--app-border)] hover:bg-[var(--app-surface)]/80"
                 }`}
@@ -207,7 +206,7 @@ function MonthGroup({
   onSelectPerson: (person: Person) => void;
 }) {
   return (
-    <div className="rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/45 p-4">
+    <div className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/45 p-4">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h3 className="text-sm font-semibold tracking-[0.22em] text-[var(--app-muted)]">{monthNames[month - 1]}</h3>
         <div className="h-px flex-1 bg-[var(--app-border)]" />
@@ -218,7 +217,7 @@ function MonthGroup({
             key={`${person.name}-${person.date}`}
             type="button"
             onClick={() => onSelectPerson(person)}
-            className={`relative flex w-full items-center justify-between rounded-[18px] px-3 py-2 text-left transition-colors ${selectedPerson.name === person.name ? "bg-[var(--app-surface)]" : "hover:bg-[var(--app-surface)]/70"
+            className={`relative flex w-full items-center justify-between rounded-sm px-3 py-2 text-left transition-colors ${selectedPerson.name === person.name ? "bg-[var(--app-surface)]" : "hover:bg-[var(--app-surface)]/70"
               }`}
           >
             <span
@@ -350,7 +349,6 @@ function PasswordLock({ onUnlock }: { onUnlock: () => void }) {
 
 export default function BirthdayPage() {
   const { language } = useSiteLanguage();
-  const theme = useThemeMode();
   const [unlocked, setUnlocked] = useState(false);
 
   const sorted = useMemo(
@@ -382,10 +380,6 @@ export default function BirthdayPage() {
   const selectedKey = keyOf(selectedPerson.month, selectedPerson.day);
   const sameDateRecords = birthdaysByDate[selectedKey] || [selectedPerson];
   const monthRecords = birthdaysByMonth[selectedMonth] || [];
-  const sceneClass =
-    theme === "light"
-      ? "bg-[radial-gradient(circle_at_22%_14%,rgba(201,168,124,0.12),transparent_28%),radial-gradient(circle_at_80%_20%,rgba(196,154,138,0.08),transparent_24%),linear-gradient(180deg,rgba(250,247,242,0.95),rgba(245,241,232,0.98))]"
-      : "bg-[radial-gradient(circle_at_22%_14%,rgba(201,168,124,0.10),transparent_28%),radial-gradient(circle_at_80%_20%,rgba(196,154,138,0.06),transparent_24%),linear-gradient(180deg,rgba(12,10,8,0.95),rgba(8,6,5,1))]";
 
   const copy =
     language === "en"
@@ -426,7 +420,6 @@ export default function BirthdayPage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[var(--app-bg)] pt-20 text-[var(--app-fg)] transition-colors duration-300 page-enter">
-      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${sceneClass}`} />
 
       <section className="relative mx-auto max-w-7xl px-6 py-16">
         <div className="max-w-2xl">
@@ -449,7 +442,7 @@ export default function BirthdayPage() {
         <MonthStrip selectedMonth={selectedMonth} setSelectedMonth={setSelectedMonth} birthdaysByMonth={birthdaysByMonth} />
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[1.12fr_0.88fr]">
-          <div className="overflow-hidden rounded-[32px] border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-5 shadow-[0_8px_40px_rgba(0,0,0,0.04)]">
+          <div className="overflow-hidden rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-5 shadow-[0_8px_40px_rgba(0,0,0,0.04)]">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.25em] text-[var(--app-muted)]">{copy.monthList}</p>
@@ -469,7 +462,7 @@ export default function BirthdayPage() {
             <div className="grid grid-cols-7 gap-2">
               {buildCalendarCells(selectedMonth, new Date().getFullYear()).map((day, index) => {
                 if (!day) {
-                  return <div key={`blank-${index}`} className="min-h-[76px] rounded-[20px] border border-transparent" />;
+                  return <div key={`blank-${index}`} className="min-h-[76px] rounded-sm border border-transparent" />;
                 }
 
                 const records = birthdaysByDate[keyOf(selectedMonth, day)] || [];
@@ -482,7 +475,7 @@ export default function BirthdayPage() {
                     type="button"
                     onClick={() => hasRecords && setSelectedPerson(records[0])}
                     disabled={!hasRecords}
-                    className={`group relative min-h-[76px] rounded-[20px] border p-2 text-left transition-all duration-300 ${active
+                    className={`group relative min-h-[76px] rounded-sm border p-2 text-left transition-all duration-300 ${active
                       ? "bg-[var(--app-surface)] shadow-sm"
                       : hasRecords
                         ? "border-[var(--app-border)] bg-[var(--app-surface)] hover:border-[var(--app-border-strong)] hover:shadow-sm"
@@ -509,7 +502,7 @@ export default function BirthdayPage() {
           </div>
 
           <div className="space-y-4">
-            <div className="overflow-hidden rounded-[32px] border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-5 shadow-[0_8px_40px_rgba(0,0,0,0.04)]">
+            <div className="overflow-hidden rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-5 shadow-[0_8px_40px_rgba(0,0,0,0.04)]">
               <p className="text-xs font-medium uppercase tracking-[0.25em] text-[var(--app-muted)]">{copy.upcoming}</p>
               <div className="mt-4 space-y-2">
                 {upcoming.slice(0, 6).map((person, index) => (
@@ -520,7 +513,7 @@ export default function BirthdayPage() {
                       setSelectedMonth(person.month);
                       setSelectedPerson(person);
                     }}
-                    className={`relative flex w-full items-center justify-between rounded-[20px] border px-4 py-3 text-left transition-all duration-300 ${person.name === selectedPerson.name
+                    className={`relative flex w-full items-center justify-between rounded-sm border px-4 py-3 text-left transition-all duration-300 ${person.name === selectedPerson.name
                       ? "border-[var(--app-border-strong)] bg-[var(--app-surface)] shadow-sm"
                       : "border-[var(--app-border)] bg-transparent hover:border-[var(--app-border-strong)] hover:bg-[var(--app-surface)]/80"
                       }`}
@@ -553,7 +546,7 @@ export default function BirthdayPage() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-[32px] border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-5 shadow-[0_8px_40px_rgba(0,0,0,0.04)]">
+            <div className="overflow-hidden rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-5 shadow-[0_8px_40px_rgba(0,0,0,0.04)]">
               <p className="text-xs font-medium uppercase tracking-[0.25em] text-[var(--app-muted)]">{copy.detail}</p>
               <div className="mt-5 flex items-start justify-between gap-4">
                 <div>
@@ -561,7 +554,7 @@ export default function BirthdayPage() {
                   <div className="mt-3 text-sm uppercase tracking-[0.25em] text-[var(--app-muted)]">{monthNames[selectedPerson.month - 1]}</div>
                 </div>
                 <div
-                  className="flex h-16 min-w-16 items-center justify-center rounded-[24px] border text-2xl font-semibold"
+                  className="flex h-16 min-w-16 items-center justify-center rounded-sm border text-2xl font-semibold"
                   style={{
                     color: selectedPerson.accent,
                     borderColor: `${selectedPerson.accent}30`,

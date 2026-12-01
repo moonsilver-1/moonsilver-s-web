@@ -34,7 +34,7 @@ export default function MahjongPage() {
         .mahjong-game {
           position: fixed;
           inset: 0;
-          font-family: system-ui, -apple-system, sans-serif;
+          font-family: var(--book-type);
           background: var(--mahjong-felt-dk);
           color: var(--mahjong-blk);
           overflow: hidden;

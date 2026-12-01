@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useMemo, useState } from "react";
 import SearchBar from "@/app/components/search-bar";
 import { useSiteLanguage } from "@/app/components/language-provider";
-import { useThemeMode } from "@/app/lib/use-theme-mode";
+
 import MiniRunnerClient from "./mini-runner/mini-runner-client";
-import { PixelSceneBg } from "@/app/components/pixel-scene-bg";
 
 type Entry = {
   href: string;
@@ -82,33 +81,9 @@ function matchesHiddenKeyword(query: string, keywords: string[]) {
   return keywords.includes(query);
 }
 
-function useScrollReveal(threshold = 0.1) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.unobserve(el);
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return { ref, visible };
-}
-
 export default function FunPage() {
   const { language } = useSiteLanguage();
-  const theme = useThemeMode();
-  const isLightTheme = theme === "light";
+  const [runnerOpen,setRunnerOpen]=useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const normalizedQuery = normalize(searchQuery);
   const showInterEasterEgg = matchesHiddenKeyword(normalizedQuery, interEasterEggKeywords);
@@ -145,127 +120,17 @@ export default function FunPage() {
     });
   }, [language, normalizedQuery]);
 
-  const heroReveal = useScrollReveal(0.05);
-
-  return (
-    <div className="min-h-screen bg-[var(--app-bg)] pt-20 text-[var(--app-fg)] transition-colors duration-300 page-enter">
-      <PixelSceneBg />
-      <section className="relative z-10 mx-auto max-w-7xl px-6 py-16">
-        <div
-          ref={heroReveal.ref}
-          className={`grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-end transition-all duration-700 ${
-            heroReveal.visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
-        >
-          <div className="max-w-2xl">
-            <span className="pixel-section-label">
-              {copy.label}
-            </span>
-            <h1 className="pixel-title font-brand mt-5 text-3xl leading-relaxed md:text-5xl">{copy.title}</h1>
-            <p className="mt-6 max-w-xl text-sm leading-7 text-[var(--app-muted)] md:text-base">
-              {copy.description}
-            </p>
-            <div className="mt-8">
-              <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder={copy.search} />
-            </div>
-          </div>
-
-          <MiniRunnerClient />
-        </div>
-      </section>
-
-      <section className="relative z-10 mx-auto max-w-7xl px-6 pb-20">
-        {showInterEasterEgg ? (
-          <div
-            aria-label={copy.easterEggAria}
-            className={`mb-6 overflow-hidden rounded-[24px] border p-5 shadow-[0_18px_40px_rgba(5,11,23,0.22)] transition-all duration-500 hover:shadow-[0_24px_60px_rgba(5,11,23,0.3)] ${
-              isLightTheme
-                ? "border-[#9b7b25]/30 bg-[linear-gradient(135deg,#fff9e8_0%,#f0dfb9_45%,#d9b76d_100%)] text-[#1c1a17]"
-                : "border-[#d4af37]/30 bg-[linear-gradient(135deg,#050b17_0%,#0b1730_42%,#0e3a78_100%)] text-white"
-            }`}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className={`text-[11px] uppercase tracking-[0.3em] ${isLightTheme ? "text-[#8a6610]" : "text-[#d4af37]"}`}>
-                  Easter egg
-                </p>
-                <h2 className={`mt-3 text-2xl font-semibold tracking-tight ${isLightTheme ? "text-[#10233f]" : "text-white"}`}>
-                  FORZA INTER
-                </h2>
-                <p className={`mt-2 text-sm font-medium ${isLightTheme ? "text-[#5f480d]" : "text-[#f4df8c]"}`}>Two stars, one faith.</p>
-                <p className={`mt-3 max-w-xl text-sm leading-6 ${isLightTheme ? "text-[#2d2a25]" : "text-white/80"}`}>
-                  A hidden Nerazzurri corner, found by those who know.
-                </p>
-              </div>
-              <div
-                className={`hidden h-16 w-16 shrink-0 rounded-full border sm:block ${
-                  isLightTheme
-                    ? "border-[#8a6610]/20 bg-[radial-gradient(circle_at_30%_30%,rgba(138,102,16,0.85),rgba(138,102,16,0.14)_38%,transparent_62%)]"
-                    : "border-white/10 bg-[radial-gradient(circle_at_30%_30%,rgba(212,175,55,0.95),rgba(212,175,55,0.12)_38%,transparent_62%)]"
-                }`}
-              />
-            </div>
-          </div>
-        ) : null}
-
-        <div className="pixel-panel p-3">
-          {filteredEntries.length > 0 ? (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
-              {filteredEntries.map((entry, index) => (
-                <FunCard key={entry.href} entry={entry} index={index} language={language} />
-              ))}
-            </div>
-          ) : (
-            <div className="px-6 py-10 text-sm text-[var(--app-muted)]">{copy.empty}</div>
-          )}
-        </div>
-
-        <div className="mt-14">
-          <div className="pixel-divider" />
-          <p className="pixel-section-label mt-5">{copy.footer}</p>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function FunCard({ entry, index, language }: { entry: Entry; index: number; language: "zh" | "en" }) {
-  const { ref, visible } = useScrollReveal(0.1);
-  const cardRef = useRef<HTMLAnchorElement>(null);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    card.style.setProperty("--mouse-x", `${x}%`);
-    card.style.setProperty("--mouse-y", `${y}%`);
-  };
-
-  return (
-    <div
-      ref={ref}
-      className={`transition-all duration-500 ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-      }`}
-      style={{ transitionDelay: `${Math.min(index * 60, 300)}ms` }}
-    >
-      <Link
-        ref={cardRef}
-        href={entry.href}
-        onMouseMove={handleMouseMove}
-        className="pixel-panel autumn-card group relative block min-h-52 p-5"
-      >
-        <p className="pixel-section-label !text-[9px]">{entry.note[language]}</p>
-        <h2 className="pixel-title mt-4 text-xl leading-relaxed transition-transform duration-150 group-hover:translate-x-0.5">
-          {entry.title[language]}
-        </h2>
-        <p className="mt-3 max-w-xs text-[13px] leading-6 text-[var(--app-muted)]">{entry.description[language]}</p>
-        <div className="link-arrow mt-6 text-sm text-[var(--app-muted)] transition-colors group-hover:text-[var(--app-fg)]">
-          <span className="arrow-icon">▶</span>
-        </div>
-      </Link>
-    </div>
-  );
+  const en=language==="en";
+  return <div className="leaf-page">
+    <section className="section-opening"><div><p className="rubric">{en?"Playroom":"Playroom · 游戏"}</p>
+      <h1>{en?"At the table":"来玩一局"}</h1><p>{copy.description}</p>
+      <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder={copy.search}/></div>
+      <img src="/folio/stones.webp" alt="" width="720" height="724"/></section>
+    {showInterEasterEgg && <aside className="note-sheet" aria-label={copy.easterEggAria}>FORZA INTER · Two stars, one faith.</aside>}
+    <div className="work-index">{filteredEntries.map(entry=><Link href={entry.href} key={entry.href}>
+      <small>{entry.note[language]}</small><div><h2>{entry.title[language]}</h2><p>{entry.description[language]}</p></div><i>↗</i>
+    </Link>)}</div>
+    {!filteredEntries.length && <p>{copy.empty}</p>}
+    <details className="runner-sheet" onToggle={e=>setRunnerOpen(e.currentTarget.open)}><summary>{en?"Play the runner":"打开跑酷小游戏"}</summary>{runnerOpen && <MiniRunnerClient/>}</details>
+  </div>;
 }

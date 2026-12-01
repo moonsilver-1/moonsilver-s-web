@@ -527,7 +527,7 @@ export default function WeiqiClient() {
             <div className="mt-10 grid gap-4 md:grid-cols-2">
               <button
                 onClick={() => setLobbyMode("local")}
-                className="rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
+                className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
               >
                 <div className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">本地</div>
                 <div className="mt-3 text-2xl font-bold">双人面对面</div>
@@ -535,7 +535,7 @@ export default function WeiqiClient() {
               </button>
               <button
                 onClick={() => setLobbyMode("mp")}
-                className="rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
+                className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
               >
                 <div className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">联机</div>
                 <div className="mt-3 text-2xl font-bold">在线房间</div>
@@ -545,7 +545,7 @@ export default function WeiqiClient() {
           )}
 
           {lobbyMode === "local" && (
-            <div className="mt-10 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
+            <div className="mt-10 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
               <div className="mb-6 flex items-center justify-between gap-3 border-b border-[var(--app-border)] pb-4">
                 <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--app-muted)]">本地对弈</h3>
                 <button onClick={() => setLobbyMode("choose")} className="text-xs text-[var(--app-muted)] hover:text-[var(--app-fg)]">返回选择</button>
@@ -576,7 +576,7 @@ export default function WeiqiClient() {
           )}
 
           {lobbyMode === "mp" && (
-            <div className="mt-10 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
+            <div className="mt-10 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
               <div className="mb-6 flex items-center justify-between gap-3 border-b border-[var(--app-border)] pb-4">
                 <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--app-muted)]">联机对弈</h3>
                 <button onClick={() => setLobbyMode("choose")} className="text-xs text-[var(--app-muted)] hover:text-[var(--app-fg)]">返回选择</button>
@@ -632,12 +632,12 @@ export default function WeiqiClient() {
         <section className="mx-auto max-w-2xl px-6 py-16">
           <span className="text-xs font-medium uppercase tracking-[0.25em] text-[var(--app-muted)]">联机</span>
           <h1 className="mt-4 text-5xl font-bold tracking-tight md:text-6xl">围棋</h1>
-          <div className="mt-10 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm text-center">
+          <div className="mt-10 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm text-center">
             <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">房间号</p>
             <p className="mt-2 text-4xl font-bold tracking-[0.3em]" style={{ color: "var(--weiqi-accent)" }}>{mpCode}</p>
             <p className="mt-2 text-xs text-[var(--app-muted)]">把房间号发给朋友就能加入（房主执黑）</p>
           </div>
-          <div className="mt-6 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
+          <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--app-muted)]">房间昵称</h3>
@@ -658,7 +658,7 @@ export default function WeiqiClient() {
               </button>
             </div>
           </div>
-          <div className="mt-6 rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
+          <div className="mt-6 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/70 p-6 backdrop-blur-sm">
             <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--app-muted)] mb-4">玩家列表 ({mpPlayers.length}/2)</h3>
             <div className="space-y-2">
               {mpPlayers.map((p, i) => (

@@ -14,7 +14,7 @@ export default function WolfChickenPage() {
         .wolf-chicken-game {
           position: fixed;
           inset: 0;
-          font-family: system-ui, -apple-system, sans-serif;
+          font-family: var(--book-type);
           background: var(--app-bg);
           color: var(--app-fg);
           overflow: hidden;

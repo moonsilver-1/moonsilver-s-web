@@ -11,7 +11,6 @@
 - `/fun/birthday` 生日页
 - `/fun/jobti` Jobti 职业向量速写
 - `/blog` 博客
-- `/contest` 竞赛区（智能车 JSON 小站等）
 - `/account` 登录页
 
 ## 内容怎么改

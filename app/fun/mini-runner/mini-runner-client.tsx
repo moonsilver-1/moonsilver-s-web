@@ -879,167 +879,22 @@ function drawCoins(ctx: CanvasRenderingContext2D, coins: Coin[], p: ReturnType<t
 }
 
 function drawPlayer(ctx: CanvasRenderingContext2D, y: number, frame: number, crouching: boolean, shielding: boolean, shieldTimer: number, p: ReturnType<typeof palette>, mode: GameMode) {
-  const scene = (p as Record<string, unknown>).scene as SceneType;
-  const px = PLAYER_X;
-  const ph = crouching ? PLAYER_CROUCH_H : PLAYER_H;
-  const py = GROUND_Y - ph + y;
-  const legPhase = Math.floor(frame / 4) % 4;
-
-  // shield glow
-  if (shielding) {
-    ctx.fillStyle = p.shieldGlow;
-    ctx.beginPath();
-    ctx.arc(px + PLAYER_W / 2, py + ph / 2, 18, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = p.shieldColor;
-    ctx.lineWidth = 1.5;
-    ctx.globalAlpha = 0.4 + Math.sin(frame * 0.2) * 0.2;
-    ctx.beginPath();
-    ctx.arc(px + PLAYER_W / 2, py + ph / 2, 16, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
-
-  if (crouching) {
-    // crouching pose - squished
-    // body wider
-    ctx.fillStyle = p.playerBody;
-    ctx.fillRect(px + 1, py + 4, PLAYER_W - 2, ph - 8);
-
-    // head
-    ctx.fillStyle = p.playerHead;
-    ctx.beginPath();
-    ctx.arc(px + PLAYER_W / 2, py + 4, 5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // hat
-    ctx.fillStyle = p.playerHat;
-    ctx.fillRect(px + 1, py - 1, PLAYER_W - 2, 3);
-
-    // eyes
-    ctx.fillStyle = p.eyeColor;
-    ctx.fillRect(px + PLAYER_W / 2, py + 3, 2.5, 2);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(px + PLAYER_W / 2 + 1, py + 3, 1, 1);
-
-    // small cape
-    ctx.fillStyle = p.playerCape;
-    ctx.fillRect(px - 3, py + 6, 4, 5);
-  } else {
-    // cape
-    const capeWave = Math.sin(frame * 0.2) * 3;
-    ctx.fillStyle = p.playerCape;
-    ctx.beginPath();
-    ctx.moveTo(px + 3, py + 9);
-    ctx.quadraticCurveTo(px - 6 + capeWave, py + 18, px - 4 + capeWave * 0.5, py + PLAYER_H);
-    ctx.lineTo(px + 3, py + PLAYER_H - 2);
-    ctx.fill();
-    ctx.fillStyle = p.playerCapeDark;
-    ctx.beginPath();
-    ctx.moveTo(px + 3, py + 10);
-    ctx.quadraticCurveTo(px - 3 + capeWave * 0.6, py + 15, px - 2 + capeWave * 0.3, py + PLAYER_H - 3);
-    ctx.lineTo(px + 3, py + PLAYER_H - 3);
-    ctx.fill();
-
-    // body
-    ctx.fillStyle = p.playerBody;
-    ctx.fillRect(px + 3, py + 8, PLAYER_W - 6, PLAYER_H - 14);
-
-    // arm
-    ctx.fillStyle = p.playerArm;
-    const armSwing = y < 0 ? -3 : Math.sin(frame * 0.3) * 4;
-    ctx.fillRect(px + PLAYER_W - 2, py + 10 + armSwing, 4, 3);
-    if (y < 0) {
-      ctx.fillRect(px - 2, py + 6, 3, 3);
-    }
-
-    // head
-    ctx.fillStyle = p.playerHead;
-    ctx.beginPath();
-    ctx.arc(px + PLAYER_W / 2, py + 6, 6, 0, Math.PI * 2);
-    ctx.fill();
-
-    // hat
-    ctx.fillStyle = p.playerHat;
-    ctx.fillRect(px + 1, py - 1, PLAYER_W - 2, 4);
-    ctx.fillRect(px + 4, py - 5, PLAYER_W - 8, 5);
-    ctx.fillStyle = p.playerHatDark;
-    ctx.fillRect(px + 4, py + 2, PLAYER_W - 8, 1);
-
-    // eyes
-    ctx.fillStyle = p.eyeColor;
-    ctx.fillRect(px + PLAYER_W / 2, py + 4, 2.5, 2.5);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(px + PLAYER_W / 2 + 1, py + 4, 1, 1);
-
-    // mouth
-    ctx.fillStyle = p.playerHat;
-    ctx.fillRect(px + PLAYER_W / 2 + 1, py + 8, 2, 1);
-
-    // legs
-    ctx.fillStyle = p.playerShoe;
-    if (y < 0) {
-      ctx.fillRect(px + 5, py + PLAYER_H - 6, 3, 6);
-      ctx.fillRect(px + PLAYER_W - 8, py + PLAYER_H - 6, 3, 6);
-    } else {
-      const offsets = [[0, 4], [2, 2], [4, 0], [2, 2]];
-      const [l1, l2] = offsets[legPhase];
-      ctx.fillRect(px + 4, py + PLAYER_H - 6 + l1, 3, 6 - l1);
-      ctx.fillRect(px + PLAYER_W - 7, py + PLAYER_H - 6 + l2, 3, 6 - l2);
-    }
-
-    // mode-specific extras
-    if (mode === "surfer") {
-      // surfboard
-      ctx.fillStyle = "#e8d5a0";
-      ctx.beginPath();
-      ctx.ellipse(px + PLAYER_W / 2, py + PLAYER_H + 2, 14, 3, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#c0a060";
-      ctx.lineWidth = 0.5;
-      ctx.stroke();
-    } else if (mode === "pilot") {
-      // jetpack wings
-      ctx.fillStyle = "#718096";
-      const wingFlap = Math.sin(frame * 0.15) * 4;
-      ctx.beginPath();
-      ctx.moveTo(px - 2, py + 10);
-      ctx.quadraticCurveTo(px - 10 + wingFlap, py + 6, px - 6 + wingFlap, py + 14);
-      ctx.lineTo(px - 2, py + 12);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(px + PLAYER_W + 2, py + 10);
-      ctx.quadraticCurveTo(px + PLAYER_W + 10 - wingFlap, py + 6, px + PLAYER_W + 6 - wingFlap, py + 14);
-      ctx.lineTo(px + PLAYER_W + 2, py + 12);
-      ctx.fill();
-      // jet flame
-      ctx.fillStyle = "#f6ad55";
-      ctx.globalAlpha = 0.6 + Math.sin(frame * 0.3) * 0.3;
-      ctx.beginPath();
-      ctx.moveTo(px + 5, py + PLAYER_H);
-      ctx.lineTo(px + PLAYER_W - 5, py + PLAYER_H);
-      ctx.lineTo(px + PLAYER_W / 2, py + PLAYER_H + 8 + Math.sin(frame * 0.3) * 3);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    } else if (mode === "glider") {
-      // glowing cape (larger)
-      ctx.fillStyle = p.playerCape;
-      ctx.globalAlpha = 0.6 + Math.sin(frame * 0.15) * 0.2;
-      ctx.beginPath();
-      ctx.moveTo(px + 3, py + 8);
-      ctx.quadraticCurveTo(px - 10, py + 20, px - 8, py + PLAYER_H + 4);
-      ctx.lineTo(px + 3, py + PLAYER_H - 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      // glow trail
-      ctx.fillStyle = p.playerCape;
-      ctx.globalAlpha = 0.25;
-      ctx.beginPath();
-      ctx.arc(px + PLAYER_W / 2, py + PLAYER_H / 2, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-  }
+  ctx.save();
+  ctx.translate(PLAYER_X + PLAYER_W / 2, GROUND_Y + y);
+  const stride=Math.sin(frame*.22), height=crouching?PLAYER_CROUCH_H:PLAYER_H;
+  ctx.scale(PLAYER_W/27,height/40);
+  ctx.strokeStyle=p.scoreText; ctx.lineWidth=4; ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(1,-14);ctx.lineTo(-6*stride,-7);ctx.lineTo(-12*stride,0);
+  ctx.moveTo(1,-14);ctx.lineTo(7*stride,-8);ctx.lineTo(12*stride,0);ctx.stroke();
+  ctx.fillStyle=mode==="runner"?"#aa5239":p.playerCape;
+  ctx.beginPath();ctx.moveTo(-4,-28);ctx.quadraticCurveTo(3,-32,9,-25);
+  ctx.lineTo(5,-12);ctx.lineTo(-6,-14);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=p.scoreText;ctx.lineWidth=2.8;ctx.beginPath();ctx.moveTo(5,-25);
+  ctx.lineTo(10,-19);ctx.lineTo(15,-24);ctx.stroke();
+  ctx.fillStyle=p.scoreText;ctx.beginPath();ctx.arc(5,-35,5.3,0,Math.PI*2);ctx.fill();
+  if(shielding){ctx.strokeStyle=p.shieldColor;ctx.globalAlpha=.65+.2*Math.sin(shieldTimer*.1);
+    ctx.beginPath();ctx.ellipse(1,-20,22,27,0,0,Math.PI*2);ctx.stroke();}
+  ctx.restore();
 }
 
 function drawLeaves(ctx: CanvasRenderingContext2D, leaves: Leaf[], p: ReturnType<typeof palette>) {
@@ -1470,10 +1325,10 @@ export default function MiniRunnerClient() {
   }, [theme, highScore]);
 
   return (
-    <div className="pixel-panel p-4">
+    <div className="note-sheet p-4">
       <div
         ref={wrapperRef}
-        className="pixel-inset relative min-h-[260px] overflow-hidden cursor-pointer"
+        className="note-body relative min-h-[260px] overflow-hidden cursor-pointer"
         onClick={startOrJump}
         onTouchStart={(e) => { e.preventDefault(); startOrJump(); }}
       >

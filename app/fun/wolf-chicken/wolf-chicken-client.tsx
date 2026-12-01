@@ -666,11 +666,11 @@ export default function WolfChickenClient() {
 
   if (screen === "lobby") {
     return (
-      <div className="wolf-chicken-game flex flex-col items-center justify-center p-6">
+      <div className="wolf-lobby relative min-h-[70vh] flex flex-col items-center justify-center p-6">
         <Link href="/fun" className="absolute top-5 left-5 text-sm text-[var(--app-muted)] hover:text-[var(--app-fg)] transition-colors">
           ← 返回 Fun
         </Link>
-        <h1 className="text-5xl font-bold mb-2">🐺 狼鸡杀 🐔</h1>
+        <h1 className="text-5xl font-bold mb-2">狼鸡杀</h1>
         <p className="text-[var(--app-muted)] mb-10">波风水门大战坚果墙</p>
 
         {lobbyMode === "choose" && (
@@ -735,7 +735,7 @@ export default function WolfChickenClient() {
 
   if (screen === "mp-waiting") {
     return (
-      <div className="wolf-chicken-game flex flex-col items-center justify-center p-6">
+      <div className="wolf-lobby relative min-h-[70vh] flex flex-col items-center justify-center p-6">
         <h1 className="text-3xl font-bold mb-4">等待其他玩家</h1>
         <p className="text-[var(--app-muted)] mb-6">房间号: <span className="text-xl font-mono text-[#d4a843]">{mpCode}</span></p>
         <div className="flex flex-col gap-2 mb-6 w-full max-w-xs">
@@ -778,7 +778,7 @@ export default function WolfChickenClient() {
   if (currentView.phase === "character_select") {
     const taken = new Set(currentView.players.map((p) => p.characterId).filter(Boolean));
     return (
-      <div className="wolf-chicken-game flex flex-col items-center justify-center p-6 overflow-y-auto">
+      <div className="wolf-lobby relative min-h-[70vh] flex flex-col items-center justify-center p-6 overflow-y-auto">
         <h2 className="text-2xl font-bold mb-6">选择你的角色</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl">
           {CHARACTERS.map((char) => {
@@ -828,7 +828,7 @@ export default function WolfChickenClient() {
   // Result overlay
   if (currentView.phase === "ended" && showResult) {
     return (
-      <div className="wolf-chicken-game flex flex-col items-center justify-center p-6">
+      <div className="wolf-lobby relative min-h-[70vh] flex flex-col items-center justify-center p-6">
         <h2 className="text-4xl font-bold mb-4">🏆 游戏结束</h2>
         <p className="text-xl mb-2">{currentView.resultReason}</p>
         <div className="mt-6 flex flex-col gap-2 text-sm">

@@ -28,7 +28,7 @@ const answerOptions = {
 } as const;
 
 function SectionLabel({ children }: { children: string }) {
-  return <span className="block text-xs font-medium uppercase tracking-[0.25em] text-white/30">{children}</span>;
+  return <span className="block text-xs font-medium uppercase tracking-[0.25em] text-[var(--app-muted)]">{children}</span>;
 }
 
 function getDimensionLabel(dimension: string, language: "zh" | "en") {
@@ -168,27 +168,27 @@ export function JobtiClient() {
 
   if (!started) {
     return (
-      <div className="min-h-screen bg-black pt-20 text-white page-enter">
+      <div className="min-h-screen bg-[var(--card-inner)] pt-20 text-[var(--app-fg)] page-enter">
         <section className="mx-auto max-w-4xl px-6 py-24">
           <div className="mb-10 space-y-3">
-            <Link href="/fun" className="inline-flex rounded-full border border-white/10 px-4 py-2 text-sm text-white/60 transition-all duration-300 hover:border-white/20 hover:text-white hover:shadow-sm">
+            <Link href="/fun" className="inline-flex rounded-full border border-[var(--app-border)] px-4 py-2 text-sm text-[var(--app-muted)] transition-all duration-300 hover:border-[var(--app-border)] hover:text-[var(--app-fg)] hover:shadow-sm">
               {copy.backToFun}
             </Link>
             <SectionLabel>{copy.label}</SectionLabel>
           </div>
 
           <h1 className="mt-4 text-4xl font-bold md:text-5xl">{copy.title}</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/40">{copy.intro}</p>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--app-muted)]">{copy.intro}</p>
 
           <div className="mt-16 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={handleStart}
-              className="magnetic-btn rounded-full border border-white/15 bg-white px-6 py-3 text-sm font-medium text-black transition-all duration-200 hover:bg-white/90 hover:shadow-lg active:scale-95"
+              className="magnetic-btn rounded-full border border-[var(--app-border)] bg-[var(--app-fg)] px-6 py-3 text-sm font-medium text-[var(--app-bg)] transition-all duration-200 hover:bg-[var(--app-surface)] hover:shadow-lg active:scale-95"
             >
               {copy.start}
             </button>
-            <Link href="/fun" className="rounded-full border border-white/10 px-6 py-3 text-sm text-white/60 transition-all duration-300 hover:border-white/20 hover:text-white hover:shadow-sm">
+            <Link href="/fun" className="rounded-full border border-[var(--app-border)] px-6 py-3 text-sm text-[var(--app-muted)] transition-all duration-300 hover:border-[var(--app-border)] hover:text-[var(--app-fg)] hover:shadow-sm">
               {copy.backToFun}
             </Link>
           </div>
@@ -202,10 +202,10 @@ export function JobtiClient() {
     const progress = Math.round(((currentIndex + 1) / normalizedQuestions.length) * 100);
 
     return (
-      <div className="min-h-screen bg-black pt-20 text-white page-enter">
+      <div className="min-h-screen bg-[var(--card-inner)] pt-20 text-[var(--app-fg)] page-enter">
         <section className="mx-auto max-w-4xl px-6 py-24">
           <div className="mb-12 space-y-3">
-            <Link href="/fun" className="inline-flex rounded-full border border-white/10 px-4 py-2 text-sm text-white/60 transition-all duration-300 hover:border-white/20 hover:text-white hover:shadow-sm">
+            <Link href="/fun" className="inline-flex rounded-full border border-[var(--app-border)] px-4 py-2 text-sm text-[var(--app-muted)] transition-all duration-300 hover:border-[var(--app-border)] hover:text-[var(--app-fg)] hover:shadow-sm">
               {copy.backToFun}
             </Link>
             <SectionLabel>{copy.label}</SectionLabel>
@@ -215,26 +215,26 @@ export function JobtiClient() {
             <div className="mt-4 flex items-end justify-between gap-6">
               <div>
                 <h1 className="text-4xl font-bold md:text-5xl">{copy.questionPrefix(currentIndex + 1, normalizedQuestions.length)}</h1>
-                <p className="mt-3 text-sm text-white/40">{getDimensionLabel(currentQuestion.dimension, language)}</p>
+                <p className="mt-3 text-sm text-[var(--app-muted)]">{getDimensionLabel(currentQuestion.dimension, language)}</p>
               </div>
-              <p className="text-sm text-white/30">{progress}%</p>
+              <p className="text-sm text-[var(--app-muted)]">{progress}%</p>
             </div>
-            <div className="mt-5 h-px bg-white/10">
-              <div className="h-px bg-white" style={{ width: `${progress}%` }} />
+            <div className="mt-5 h-px bg-[var(--app-surface)]">
+              <div className="h-px bg-[var(--app-fg)]" style={{ width: `${progress}%` }} />
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-8 md:p-10">
-            <p className="text-xs uppercase tracking-[0.2em] text-white/30">{currentQuestion.question_id}</p>
-            <p className="mt-4 text-sm leading-relaxed text-white/40">{copy.questionIntro}</p>
+          <div className="rounded-3xl border border-[var(--app-border)] bg-[var(--app-surface)] p-8 md:p-10">
+            <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{currentQuestion.question_id}</p>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--app-muted)]">{copy.questionIntro}</p>
             <div className="mt-8 grid gap-6 md:grid-cols-2">
-              <div className="rounded-2xl border border-white/8 p-6">
-                <p className="text-xs uppercase tracking-[0.2em] text-white/30">{copy.answerLeft}</p>
-                <h2 className="mt-4 text-2xl font-semibold text-white">{currentQuestion.left_text}</h2>
+              <div className="rounded-2xl border border-[var(--app-border)] p-6">
+                <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{copy.answerLeft}</p>
+                <h2 className="mt-4 text-2xl font-semibold text-[var(--app-fg)]">{currentQuestion.left_text}</h2>
               </div>
-              <div className="rounded-2xl border border-white/8 p-6">
-                <p className="text-xs uppercase tracking-[0.2em] text-white/30">{copy.answerRight}</p>
-                <h2 className="mt-4 text-2xl font-semibold text-white">{currentQuestion.right_text}</h2>
+              <div className="rounded-2xl border border-[var(--app-border)] p-6">
+                <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{copy.answerRight}</p>
+                <h2 className="mt-4 text-2xl font-semibold text-[var(--app-fg)]">{currentQuestion.right_text}</h2>
               </div>
             </div>
 
@@ -248,11 +248,11 @@ export function JobtiClient() {
                     type="button"
                     onClick={() => handleAnswer(option.value)}
                     className={`flex items-center justify-between rounded-2xl border px-5 py-4 text-left transition-colors ${
-                      active ? "border-white/30 bg-white/[0.08] text-white" : "border-white/8 bg-transparent text-white/50 hover:border-white/20 hover:text-white/80"
+                      active ? "border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-fg)]" : "border-[var(--app-border)] bg-transparent text-[var(--app-muted)] hover:border-[var(--app-border)] hover:text-[var(--app-muted)]"
                     }`}
                   >
                     <span className="text-sm">{option.label}</span>
-                    <span className="text-xs uppercase tracking-[0.2em] text-white/30">{option.value}</span>
+                    <span className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{option.value}</span>
                   </button>
                 );
               })}
@@ -262,7 +262,7 @@ export function JobtiClient() {
               <button
                 type="button"
                 onClick={handlePrevious}
-                className="rounded-full border border-white/10 px-5 py-3 text-sm text-white/60 transition-colors hover:border-white/20 hover:text-white"
+                className="rounded-full border border-[var(--app-border)] px-5 py-3 text-sm text-[var(--app-muted)] transition-colors hover:border-[var(--app-border)] hover:text-[var(--app-fg)]"
               >
                 {currentIndex === 0 ? copy.backIntro : copy.previous}
               </button>
@@ -270,7 +270,7 @@ export function JobtiClient() {
                 type="button"
                 onClick={handleNext}
                 disabled={currentValue === null}
-                className="rounded-full border border-white/15 bg-white px-5 py-3 text-sm font-medium text-black transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-full border border-[var(--app-border)] bg-[var(--app-fg)] px-5 py-3 text-sm font-medium text-[var(--app-bg)] transition-colors hover:bg-[var(--app-surface)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {currentIndex === normalizedQuestions.length - 1 ? copy.result : copy.next}
               </button>
@@ -283,10 +283,10 @@ export function JobtiClient() {
   }
 
   return (
-    <div className="min-h-screen bg-black pt-20 text-white page-enter">
+    <div className="min-h-screen bg-[var(--card-inner)] pt-20 text-[var(--app-fg)] page-enter">
       <section className="mx-auto max-w-4xl px-6 py-24">
         <div className="mb-10 space-y-3">
-          <Link href="/fun" className="inline-flex rounded-full border border-white/10 px-4 py-2 text-sm text-white/60 transition-all duration-300 hover:border-white/20 hover:text-white hover:shadow-sm">
+          <Link href="/fun" className="inline-flex rounded-full border border-[var(--app-border)] px-4 py-2 text-sm text-[var(--app-muted)] transition-all duration-300 hover:border-[var(--app-border)] hover:text-[var(--app-fg)] hover:shadow-sm">
             {copy.backToFunEnd}
           </Link>
           <SectionLabel>{copy.resultLabel}</SectionLabel>
@@ -296,20 +296,20 @@ export function JobtiClient() {
           <h1 className="text-4xl font-bold md:text-5xl">
             {result.careerType.career_code} · {result.careerType.type_name}
           </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-white/40">{result.careerType.summary}</p>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/30">{result.careerType.fit_scenes}</p>
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[var(--app-muted)]">{result.careerType.summary}</p>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--app-muted)]">{result.careerType.fit_scenes}</p>
         </div>
 
         <div className="mt-14 grid gap-4 md:grid-cols-4">
           {result.dimensions.map((dimension) => (
-            <div key={dimension.dimension} className="rounded-2xl border border-white/8 bg-white/[0.02] p-5">
-              <p className="text-xs uppercase tracking-[0.2em] text-white/30">{dimension.dimension}</p>
-              <p className="mt-3 text-2xl font-semibold text-white">{dimension.normalized}</p>
-              <p className="mt-2 text-sm text-white/40">
+            <div key={dimension.dimension} className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-5">
+              <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{dimension.dimension}</p>
+              <p className="mt-3 text-2xl font-semibold text-[var(--app-fg)]">{dimension.normalized}</p>
+              <p className="mt-2 text-sm text-[var(--app-muted)]">
                 {dimension.leftLetter} / {dimension.rightLetter}
               </p>
-              <div className="mt-4 h-px bg-white/10">
-                <div className="h-px bg-white" style={{ width: `${dimension.normalized}%` }} />
+              <div className="mt-4 h-px bg-[var(--app-surface)]">
+                <div className="h-px bg-[var(--app-fg)]" style={{ width: `${dimension.normalized}%` }} />
               </div>
             </div>
           ))}
@@ -328,20 +328,20 @@ export function JobtiClient() {
                     type="button"
                     onClick={() => setSelectedJobId(match.job.job_id)}
                     className={`w-full rounded-2xl border px-5 py-4 text-left transition-colors ${
-                      active ? "border-white/25 bg-white/[0.04]" : "border-white/8 bg-transparent hover:border-white/20 hover:bg-white/[0.02]"
+                      active ? "border-[var(--app-border)] bg-[var(--app-surface)]" : "border-[var(--app-border)] bg-transparent hover:border-[var(--app-border)] hover:bg-[var(--app-surface)]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-4">
                       <div>
-                        <p className="text-xs uppercase tracking-[0.2em] text-white/30">{String(index + 1).padStart(2, "0")}</p>
-                        <p className="mt-2 text-base font-medium text-white">{match.job.job_display_name}</p>
-                        <p className="mt-1 text-sm text-white/40">
+                        <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{String(index + 1).padStart(2, "0")}</p>
+                        <p className="mt-2 text-base font-medium text-[var(--app-fg)]">{match.job.job_display_name}</p>
+                        <p className="mt-1 text-sm text-[var(--app-muted)]">
                           {match.job.job_family} · {match.job.career_stage}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-xl font-semibold text-white">{match.fitScore}</p>
-                        <p className="text-xs text-white/30">{copy.fitTag}</p>
+                        <p className="text-xl font-semibold text-[var(--app-fg)]">{match.fitScore}</p>
+                        <p className="text-xs text-[var(--app-muted)]">{copy.fitTag}</p>
                       </div>
                     </div>
                   </button>
@@ -352,33 +352,33 @@ export function JobtiClient() {
 
           <div>
             <SectionLabel>{copy.detail}</SectionLabel>
-            <div className="mt-6 rounded-3xl border border-white/8 bg-white/[0.02] p-8">
-              <p className="text-xs uppercase tracking-[0.2em] text-white/30">{activeMatch?.job.domain}</p>
-              <h2 className="mt-4 text-3xl font-semibold text-white">{activeMatch?.job.job_display_name}</h2>
-              <p className="mt-4 text-sm leading-relaxed text-white/40">{activeMatch?.job.job_summary}</p>
-              <p className="mt-3 text-sm leading-relaxed text-white/30">{activeMatch?.job.family_desc}</p>
+            <div className="mt-6 rounded-3xl border border-[var(--app-border)] bg-[var(--app-surface)] p-8">
+              <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{activeMatch?.job.domain}</p>
+              <h2 className="mt-4 text-3xl font-semibold text-[var(--app-fg)]">{activeMatch?.job.job_display_name}</h2>
+              <p className="mt-4 text-sm leading-relaxed text-[var(--app-muted)]">{activeMatch?.job.job_summary}</p>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--app-muted)]">{activeMatch?.job.family_desc}</p>
 
               <div className="mt-8 grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-white/8 p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-white/30">{copy.abilities}</p>
+                <div className="rounded-2xl border border-[var(--app-border)] p-5">
+                  <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{copy.abilities}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {(activeMatch?.job.coreAbilityIds ?? []).map((abilityId) => (
-                      <span key={abilityId} className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/60">
+                      <span key={abilityId} className="rounded-full border border-[var(--app-border)] px-3 py-1 text-xs text-[var(--app-muted)]">
                         {getAbilityById(abilityId)?.ability_name ?? abilityId}
                       </span>
                     ))}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-white/8 p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-white/30">{copy.education}</p>
-                  <p className="mt-4 text-sm leading-relaxed text-white/40">{activeMatch?.job.education_hint}</p>
+                <div className="rounded-2xl border border-[var(--app-border)] p-5">
+                  <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{copy.education}</p>
+                  <p className="mt-4 text-sm leading-relaxed text-[var(--app-muted)]">{activeMatch?.job.education_hint}</p>
                 </div>
               </div>
 
               <div className="mt-8 grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-white/8 p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-white/30">{copy.profile}</p>
-                  <div className="mt-4 space-y-2 text-sm text-white/40">
+                <div className="rounded-2xl border border-[var(--app-border)] p-5">
+                  <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{copy.profile}</p>
+                  <div className="mt-4 space-y-2 text-sm text-[var(--app-muted)]">
                     <p>
                       {copy.stage}: {activeMatch?.job.career_stage}
                     </p>
@@ -393,9 +393,9 @@ export function JobtiClient() {
                     </p>
                   </div>
                 </div>
-                <div className="rounded-2xl border border-white/8 p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-white/30">{copy.whyFit}</p>
-                  <p className="mt-4 text-sm leading-relaxed text-white/40">
+                <div className="rounded-2xl border border-[var(--app-border)] p-5">
+                  <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{copy.whyFit}</p>
+                  <p className="mt-4 text-sm leading-relaxed text-[var(--app-muted)]">
                     {copy.resultIntro} {result.careerType.career_code} {copy.resultIntroTail} {activeMatch?.job.primary_code}.{" "}
                     {copy.resultExplain}
                   </p>
@@ -410,10 +410,10 @@ export function JobtiClient() {
             <SectionLabel>{copy.abilities}</SectionLabel>
             <div className="mt-6 space-y-3">
               {result.topAbilities.map((ability) => (
-                <div key={ability.id} className="rounded-2xl border border-white/8 bg-white/[0.02] p-5">
+                <div key={ability.id} className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-5">
                   <div className="flex items-center justify-between gap-4">
-                    <p className="text-base font-medium text-white">{ability.name}</p>
-                    <span className="text-sm text-white/30">× {ability.count}</span>
+                    <p className="text-base font-medium text-[var(--app-fg)]">{ability.name}</p>
+                    <span className="text-sm text-[var(--app-muted)]">× {ability.count}</span>
                   </div>
                 </div>
               ))}
@@ -427,17 +427,17 @@ export function JobtiClient() {
                 <div
                   key={type.career_code}
                   className={`rounded-2xl border px-5 py-4 ${
-                    type.career_code === result.careerType.career_code ? "border-white/25 bg-white/[0.04]" : "border-white/8 bg-transparent"
+                    type.career_code === result.careerType.career_code ? "border-[var(--app-border)] bg-[var(--app-surface)]" : "border-[var(--app-border)] bg-transparent"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-white/30">{type.career_code}</p>
-                      <p className="mt-2 text-base font-medium text-white">{type.type_name}</p>
+                      <p className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">{type.career_code}</p>
+                      <p className="mt-2 text-base font-medium text-[var(--app-fg)]">{type.type_name}</p>
                     </div>
-                    <span className="text-sm text-white/30">{type.job_count_primary}</span>
+                    <span className="text-sm text-[var(--app-muted)]">{type.job_count_primary}</span>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-white/40">{type.summary}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--app-muted)]">{type.summary}</p>
                 </div>
               ))}
             </div>
@@ -448,11 +448,11 @@ export function JobtiClient() {
           <button
             type="button"
             onClick={handleRestart}
-            className="rounded-full border border-white/15 bg-white px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-white/90"
+            className="rounded-full border border-[var(--app-border)] bg-[var(--app-fg)] px-6 py-3 text-sm font-medium text-[var(--app-bg)] transition-colors hover:bg-[var(--app-surface)]"
           >
             {copy.restart}
           </button>
-          <Link href="/fun" className="rounded-full border border-white/10 px-6 py-3 text-sm text-white/60 transition-colors hover:border-white/20 hover:text-white">
+          <Link href="/fun" className="rounded-full border border-[var(--app-border)] px-6 py-3 text-sm text-[var(--app-muted)] transition-colors hover:border-[var(--app-border)] hover:text-[var(--app-fg)]">
             {copy.backToFunEnd}
           </Link>
         </div>

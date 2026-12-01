@@ -31,7 +31,7 @@ export default function WeiqiPage() {
           position: fixed;
           inset: 0;
           z-index: 40;
-          font-family: system-ui, -apple-system, "LXGW WenKai", sans-serif;
+          font-family: var(--book-type);
           background: ${isLight ? "linear-gradient(135deg,#f7eed8,#ead9b0)" : "linear-gradient(135deg,#1a130a,#241a0c)"};
           color: var(--weiqi-fg);
           overflow: hidden;

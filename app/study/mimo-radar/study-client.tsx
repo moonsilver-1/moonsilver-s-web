@@ -90,7 +90,7 @@ export default function StudyClient({ sections }: { sections: Section[] }) {
               <article
                 key={section.id}
                 id={section.id}
-                className="scroll-mt-28 overflow-hidden rounded-[28px] border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-6 backdrop-blur-sm transition-all duration-500 hover:border-[var(--app-border-strong)] hover:shadow-[0_20px_60px_rgba(0,0,0,0.08)] md:p-10"
+                className="scroll-mt-28 overflow-hidden rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-6 backdrop-blur-sm transition-all duration-500 hover:border-[var(--app-border-strong)] hover:shadow-[0_20px_60px_rgba(0,0,0,0.08)] md:p-10"
               >
                 <h2 className="mb-6 text-2xl font-semibold tracking-tight md:text-3xl font-serif">
                   {section.title}

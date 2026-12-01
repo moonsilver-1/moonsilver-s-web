@@ -569,7 +569,7 @@ function ModeCard(props: {
   return (
     <button
       onClick={props.onClick}
-      className={`rounded-[18px] border p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(0,0,0,0.1)] ${
+      className={`rounded-sm border p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(0,0,0,0.1)] ${
         props.accent
           ? "border-[var(--app-border-strong)] bg-[var(--app-surface)]/80"
           : "border-[var(--app-border)] bg-[var(--app-surface)]/40"
@@ -739,7 +739,7 @@ function ExamScreen(props: {
               const it = session.items[id];
               if (!q) return null;
               return (
-                <div key={id} className="rounded-[20px] border border-[var(--app-border)] bg-[var(--app-surface)]/40 p-4">
+                <div key={id} className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/40 p-4">
                   <div className="mb-2 flex items-center gap-2 text-xs text-[var(--app-muted)]">
                     <span>#{i + 1}</span>
                     <span>{typeLabel(copy, q.type_key)}</span>
@@ -771,7 +771,7 @@ function ExamScreen(props: {
 
   return (
     <div className="xigai-in">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[var(--app-border)] bg-[var(--app-surface)]/55 p-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/55 p-4">
         <div>
           <h2 className="text-lg font-semibold tracking-tight">{copy.examTitle}</h2>
           <p className="mt-1 text-xs text-[var(--app-muted)]">
@@ -858,7 +858,7 @@ function ScoreCard(props: {
 }) {
   const { copy } = props;
   return (
-    <div className="overflow-hidden rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-6 text-center">
+    <div className="overflow-hidden rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/60 p-6 text-center">
       <p className="text-xs uppercase tracking-[0.25em] text-[var(--app-muted)]">{copy.examResult}</p>
       <div className={`mt-3 text-6xl font-bold tabular-nums ${props.passed ? "text-emerald-500" : "text-rose-500"}`}>
         {copy.score(props.score)}
@@ -882,7 +882,7 @@ function Stat(props: { label: string; value: number; tone: "ok" | "bad" | "muted
   const color =
     props.tone === "ok" ? "text-emerald-500" : props.tone === "bad" ? "text-rose-500" : "text-[var(--app-muted)]";
   return (
-    <div className="rounded-[14px] border border-[var(--app-border)] bg-[var(--app-bg)]/40 p-3">
+    <div className="rounded-sm border border-[var(--app-border)] bg-[var(--app-bg)]/40 p-3">
       <div className={`text-2xl font-bold tabular-nums ${color}`}>{props.value}</div>
       <div className="mt-1 text-xs text-[var(--app-muted)]">{props.label}</div>
     </div>
@@ -922,7 +922,7 @@ function WrongListScreen(props: {
             return (
               <div
                 key={id}
-                className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-surface)]/40 p-4"
+                className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/40 p-4"
               >
                 <div className="mb-2 flex items-center gap-2 text-xs text-[var(--app-muted)]">
                   <span>{copy.chapterName(q.chapter_index)}</span>
@@ -960,7 +960,7 @@ function StatsScreen(props: {
       <h2 className="text-2xl font-bold tracking-tight">{copy.statsTitle}</h2>
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-surface)]/50 p-5">
+        <div className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/50 p-5">
           <div className="text-xs uppercase tracking-[0.2em] text-[var(--app-muted)]">
             {hydrated ? copy.totalAnswered(globalStat.answered) : "–"}
           </div>
@@ -970,7 +970,7 @@ function StatsScreen(props: {
         </div>
         <button
           onClick={props.onReset}
-          className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-surface)]/50 p-5 text-left text-sm text-[var(--app-muted)] transition-colors hover:border-rose-500/50 hover:text-rose-500"
+          className="rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/50 p-5 text-left text-sm text-[var(--app-muted)] transition-colors hover:border-rose-500/50 hover:text-rose-500"
         >
           {copy.reset}
         </button>
@@ -985,7 +985,7 @@ function StatsScreen(props: {
           return (
             <div
               key={c.chapter_index}
-              className="flex items-center gap-4 rounded-[14px] border border-[var(--app-border)] bg-[var(--app-surface)]/30 px-4 py-3"
+              className="flex items-center gap-4 rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/30 px-4 py-3"
             >
               <div className="w-20 shrink-0 text-sm font-medium">{copy.chapterName(c.chapter_index)}</div>
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--app-border)]">
@@ -1036,7 +1036,7 @@ function QuestionCard(props: {
   };
 
   return (
-    <div className="xigai-qcard rounded-[24px] border border-[var(--app-border)] bg-[var(--app-surface)]/55 p-5 sm:p-7">
+    <div className="xigai-qcard rounded-sm border border-[var(--app-border)] bg-[var(--app-surface)]/55 p-5 sm:p-7">
       <div className="mb-3 flex items-center gap-2 text-xs">
         <Badge tone="neutral">{typeLabel(copy, question.type_key)}</Badge>
         {submitted ? (
@@ -1061,7 +1061,7 @@ function QuestionCard(props: {
               type="button"
               disabled={submitted}
               onClick={() => handleClick(opt.key)}
-              className={`flex w-full items-center gap-3 rounded-[14px] border px-4 py-3 text-left text-sm transition-all duration-200 ${cls}`}
+              className={`flex w-full items-center gap-3 rounded-sm border px-4 py-3 text-left text-sm transition-all duration-200 ${cls}`}
             >
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
@@ -1098,7 +1098,7 @@ function QuestionCard(props: {
       {/* 反馈 */}
       {submitted ? (
         <div
-          className={`mt-5 rounded-[14px] border p-4 text-sm ${
+          className={`mt-5 rounded-sm border p-4 text-sm ${
             item!.correct
               ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-500"
               : "border-rose-500/40 bg-rose-500/10 text-rose-500"
@@ -1203,7 +1203,7 @@ function Badge(props: { children: React.ReactNode; tone: "ok" | "bad" | "neutral
 
 function EmptyState(props: { copy: Copy; text: string; onHome: () => void }) {
   return (
-    <div className="rounded-[24px] border border-dashed border-[var(--app-border)] bg-[var(--app-surface)]/30 p-10 text-center">
+    <div className="rounded-sm border border-dashed border-[var(--app-border)] bg-[var(--app-surface)]/30 p-10 text-center">
       <p className="text-sm text-[var(--app-muted)]">{props.text}</p>
       <div className="mt-5">
         <GhostBtn onClick={props.onHome}>{props.copy.backHome}</GhostBtn>
