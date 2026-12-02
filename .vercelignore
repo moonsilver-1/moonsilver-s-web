@@ -1,4 +1,12 @@
+content/story/
+app/fun/story/
+app/api/story-*/
+app/lib/story-*.ts
+scripts/story-vault.*
+tests/story-vault.spec.ts
+public/cinema/story-*
 .private/
+**/*.story-vault
 .env*
 .claude/
 .codegraph/

@@ -42,3 +42,4 @@ pnpm lint
 
 - 全站样式入口是 `app/globals.css`，改样式优先看这里
 - 博客是文件驱动，不依赖站内编辑器
+- 账号登录需要设置 `AUTH_SESSION_SECRET`，与博客加密使用的 `CONTENT_SECRET` 分开配置

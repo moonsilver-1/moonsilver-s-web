@@ -79,4 +79,13 @@ content/blog/*.md
 content/blog/*.markdown
 content/blog/*.txt
 
+# Private manuscripts, encrypted packages, and local archives
+/content/story/
 /.private/
+*.story-vault
+/app/fun/story/
+/app/api/story-*/
+/app/lib/story-*.ts
+/scripts/story-vault.*
+/tests/story-vault.spec.ts
+/public/cinema/story-*
